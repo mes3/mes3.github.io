@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<!-- Interactive 3D viewer — conveyor transfer chute. Author: Ismael Mestre. Three.js r128, local libs. -->
+<html lang="en">
+<head>
+  <!-- ── METADATA ─────────────────────────────────────────── -->
+  <meta charset="UTF-8">
+  <!-- viewport: bloquea el zoom de página (igual que el documento padre)
+       para que no se cuele zoom del navegador al hacer rueda/pellizco
+       sobre el área del visualizador. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conveyor transfer chute — interactive 3D viewer</title>
+  <meta name="description" content="Interactive 3D viewer of a conveyor belt transfer chute and its components.">
+
+  <!-- ── FUENTES DE GOOGLE ────────────────────────────────── -->
+  <!-- Se cargan desde internet. Para uso offline, descárgarlas
+       y referenciarlas localmente desde assets/fuentes/       -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:ital,wght@0,300;0,400;0,500;1,300&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- ── ESTILOS CSS ─────────────────────────────────────── -->
+  <style>
+
+    /* ==========================================================
+       VARIABLES CSS GLOBALES
+       Definen los colores y medidas de todo el sitio.
+       Si cambias --blue aquí, cambia en todo el documento.
+       ========================================================== */
+    :root {
+      --azul:           #0066B3;   /* azul corporativo */
+      --naranja:        #F5A623;   /* naranja corporativo */
+      --negro:          #070D16;   /* fondo principal */
+      --negro-3:        #111E2C;   /* fondo de paneles */
+      --blanco:         #FFFFFF;
+      --gris:           #B8CCD8;
+      --gris-apagado:   #5A7A90;
+      --verde-ok:       #2ECC7A;
+      --ancho-panel:    300px;     /* ancho del panel lateral de detalle */
+    }
+
+    /* ==========================================================
+       RESET BÁSICO
+       Elimina los márgenes y paddings que cada browser
+       agrega por defecto a los elementos HTML.
+       ========================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 14px;
+      /* Embebido en el kiosco: el visualizador queda fijo, sin barra
+         vertical para descender dentro de sí mismo. */
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--negro);
+      color: var(--blanco);
+      height: 100%;
+      overflow: hidden; /* nada de scroll (ni vertical ni horizontal) */
+    }
+
+    /* Se elimina todo lo que iba debajo de la barra inferior de botones
+       (sección de tarjetas y footer), para que el visualizador quede
+       fijo y ocupe exactamente la pantalla. */
+    footer { display: none !important; }
+
+    /* Scrollbar personalizado */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--negro); }
+    ::-webkit-scrollbar-thumb { background: var(--azul); border-radius: 2px; }
+
+    /* ==========================================================
+       SECCIÓN HERO — ocupa toda la pantalla (100vh = 100% del alto)
+       Es donde vive el canvas 3D.
+       ========================================================== */
+    #seccion-viewer {
+      position: relative;
+      width: 100%;
+      height: 100vh; /* 100vh = alto completo de la ventana */
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+    }
+
+    /* Gradiente de fondo atmosférico */
+    #seccion-viewer::before {
+      content: '';
+      position: absolute;
+      inset: 0; /* top:0, right:0, bottom:0, left:0 */
+      background:
+        radial-gradient(ellipse 50% 40% at 50% 40%,
+          rgba(0,102,179,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 20% at 15% 75%,
+          rgba(245,166,35,0.04) 0%, transparent 60%);
+      pointer-events: none; /* no bloquear los clics */
+    }
+
+    /* Grilla de piso (efecto de perspectiva) */
+    #seccion-viewer::after {
+      content: '';
+      position: absolute;
+      bottom: 72px; left: 0; right: 0;
+      height: 38%;
+      background:
+        linear-gradient(rgba(0,102,179,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,102,179,0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      /* mask-image: gradiente que hace que la grilla se desvanezca hacia arriba */
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+      /* perspective: simula que la grilla está en el suelo */
+      transform: perspective(700px) rotateX(55deg) translateY(28%) scale(1.6);
+      pointer-events: none;
+    }
+
+    /* ==========================================================
+       PANEL DE CARGA — se muestra mientras Three.js carga el GLB
+       ========================================================== */
+    #loading-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--negro);
+      transition: opacity 0.6s, pointer-events 0s 0.6s;
+      /* pointer-events: none se aplica después del fade-out
+         para que el panel invisible no bloquee el canvas */
+    }
+    #loading-panel.oculto {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .carga-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 32px;
+      letter-spacing: 6px;
+      color: var(--blanco);
+      margin-bottom: 32px;
+    }
+
+    .carga-logo span {
+      color: var(--azul);
+    }
+
+    /* Contenedor de la barra de progreso */
+    .barra-progreso-wrap {
+      width: 280px;
+      height: 2px;
+      background: rgba(0, 102, 179, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    /* La barra que se llena según el progreso de carga */
+    #loading-bar {
+      height: 100%;
+      width: 0%; /* empieza en 0, viewer.js la actualiza */
+      background: linear-gradient(90deg, var(--azul), var(--naranja));
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    #loading-pct {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      color: var(--gris-apagado);
+      letter-spacing: 2px;
+    }
+
+    #loading-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--gris-apagado);
+      text-align: center;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================
+       CANVAS ÁREA — donde se dibuja el modelo 3D
+       position: relative permite que las etiquetas de hotspots
+       (position: absolute) se posicionen relativas a este div
+       ========================================================== */
+    #canvas-area {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      /* IMPORTANTE: este div recibe los eventos del mouse
+         que OrbitControls necesita para rotar y hacer zoom */
+    }
+
+    #canvas-area:active {
+      cursor: grabbing;
+    }
+
+    /* Three.js agrega su propio <canvas> como hijo de canvas-area.
+       El <canvas id="viewer-canvas"> original se oculta porque
+       Three.js crea uno nuevo — no usa el existente directamente */
+    #viewer-canvas {
+      display: none;
+    }
+
+    /* El canvas que Three.js crea ocupa todo el espacio */
+    #canvas-area canvas {
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      outline: none; /* quitar el borde de foco al hacer clic */
+    }
+
+    /* Placeholder visible si viewer.js no cargó Three.js */
+    #canvas-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--gris-apagado);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    /* ==========================================================
+       HOTSPOT LABELS — las etiquetas numéricas sobre los puntos
+       position: fixed porque viewer.js las posiciona en
+       coordenadas de pantalla (no relativas al canvas)
+       ========================================================== */
+    #hotspots-container {
+      position: fixed; /* fijo en la pantalla */
+      inset: 0;
+      pointer-events: none; /* el contenedor no bloquea clics */
+      z-index: 50;
+    }
+
+    /* Cada etiqueta individual */
+    .hotspot-label {
+      position: absolute; /* viewer.js actualiza left y top en cada frame */
+      width: 24px;
+      height: 24px;
+      border-radius: 50%; /* círculo */
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: all; /* este sí recibe clics */
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--negro);
+      user-select: none; /* no seleccionar el texto al hacer clic */
+      /* Anillo pulsante con CSS animation */
+      animation: pulsarHotspot 2.5s ease-in-out infinite;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    /* Al pasar el mouse → naranja */
+    .hotspot-label:hover,
+    .hotspot-label.hover-sync {
+      background: var(--naranja);
+      transform: scale(1.15);
+    }
+
+    /* Al hacer clic / seleccionar → naranja permanente */
+    .hotspot-label.activo {
+      background: var(--naranja);
+      animation: none; /* detener el pulso */
+      transform: scale(1.1);
+    }
+
+    /* Animación del anillo pulsante */
+    @keyframes pulsarHotspot {
+      0%, 100% {
+        box-shadow:
+          0 0 0 0 rgba(255,255,255, 0.5),
+          0 0 0 0 rgba(255,255,255, 0.2);
+      }
+      50% {
+        box-shadow:
+          0 0 0 8px  rgba(255,255,255, 0),
+          0 0 0 16px rgba(255,255,255, 0);
+      }
+    }
+
+    /* Indicador de estado en la parte superior del canvas */
+    .hud-superior {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: var(--gris-apagado);
+      letter-spacing: 1px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--verde-ok);
+      box-shadow: 0 0 8px var(--verde-ok);
+    }
+
+    /* Botón "volver a la vista inicial" — esquina superior izquierda.
+       Triple del tamaño de los botones del ribbon inferior (38px → 114px). */
+    #btn-cam-inicial {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 132px;
+      height: 114px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(7, 13, 22, 0.92);
+      border: 1px solid rgba(0, 102, 179, 0.35);
+      border-radius: 14px;
+      color: var(--gris);
+      cursor: pointer;
+      transition: all 0.2s;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 22px rgba(0,0,0,.4);
+    }
+    #btn-cam-inicial svg {
+      width: 46px;
+      height: 46px;
+    }
+    .btn-cam-texto {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    #btn-cam-inicial:hover {
+      background: rgba(0, 102, 179, 0.3);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+    #btn-cam-inicial:active {
+      transform: scale(0.96);
+    }
+    /* Estado "presionado" mientras dura la rutina de volver al inicio */
+    #btn-cam-inicial.activo {
+      background: rgba(245, 166, 35, 0.16);
+      border-color: var(--naranja);
+      color: var(--naranja);
+    }
+    /* El foco por sí solo no debe dejar el botón con aspecto activado */
+    #btn-cam-inicial:focus { outline: none; }
+    #btn-cam-inicial:focus:not(.activo):not(:hover) {
+      background: rgba(7, 13, 22, 0.92);
+      border-color: rgba(0, 102, 179, 0.35);
+      color: var(--gris);
+    }
+
+    /* ==========================================================
+       BARRA VERTICAL DE TÍTULOS DE HOTSPOTS
+       Centrada verticalmente, debajo del botón "Volver a inicio".
+       Se esconde hacia la izquierda (misma animación que el panel
+       lateral) cuando un panel de hotspot está abierto.
+       ========================================================== */
+    #barra-titulos {
+      position: absolute;
+      left: 16px;
+      /* Ocupa todo el espacio entre el botón superior y la barra inferior.
+         Los títulos se reparten uniformemente en ese alto (space-between),
+         de modo que el bloque siempre ocupa el espacio disponible sin
+         barra de scroll, en cualquier altura de pantalla. */
+      top: 138px;
+      bottom: 80px;
+      width: 185px;
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      /* Animación de ocultarse hacia la izquierda (igual que el panel) */
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    /* Estado oculto: se desliza fuera por la izquierda y deja de recibir clics */
+    #barra-titulos.oculta {
+      transform: translateX(calc(-100% - 24px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Cada título en su recuadro (estilo similar a los botones de control) */
+    .titulo-hotspot {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(7, 13, 22, 0.92);
+      border: 1px solid rgba(0, 102, 179, 0.35);
+      border-radius: 10px;
+      padding: 6px 11px;
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      line-height: 1.05;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    /* Número del título (chip a la izquierda, como el hotspot) */
+    .titulo-hotspot .num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--negro);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    /* Hover o resaltado (sincronizado con el hotspot): naranja, igual que el hotspot */
+    .titulo-hotspot:hover,
+    .titulo-hotspot.resaltado {
+      background: rgba(245, 166, 35, 0.16);
+      border-color: var(--naranja);
+      color: var(--naranja);
+      transform: translateX(2px);
+    }
+    .titulo-hotspot:hover .num,
+    .titulo-hotspot.resaltado .num {
+      background: var(--naranja);
+      color: var(--negro);
+    }
+
+    /* ==========================================================
+       BARRA DE COMANDOS INFERIOR
+       Fija al fondo. Contiene todos los controles del viewer.
+       ========================================================== */
+    .barra-comandos {
+      position: relative;
+      z-index: 100;
+      height: 68px;
+      background: rgba(7, 13, 22, 0.98);
+      border-top: 1px solid rgba(0, 102, 179, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    /* ── BOTONES DE CONTROL ─── */
+    .btn-control {
+      height: 38px;
+      padding: 0 14px;
+      background: rgba(0, 102, 179, 0.1);
+      border: 1px solid rgba(0, 102, 179, 0.25);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-control:hover {
+      background: rgba(0, 102, 179, 0.3);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+
+    /* Estado activo — naranja */
+    .btn-control.activo {
+      background: rgba(245, 166, 35, 0.15);
+      border-color: var(--naranja);
+      color: var(--naranja);
+    }
+
+    /* ==========================================================
+       PANEL LATERAL DE DETALLE
+       Aparece desde la derecha al hacer clic en un hotspot.
+       transform: translateX(100%) lo mueve fuera de pantalla.
+       Con la clase 'visible', vuelve a su posición original.
+       ========================================================== */
+    #panel-detalle {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 68px; /* dejar espacio para la barra de comandos */
+      width: var(--ancho-panel);
+      z-index: 300;
+      background: rgba(11, 18, 28, 0.97);
+      border-left: 1px solid rgba(0, 102, 179, 0.3);
+      backdrop-filter: blur(16px);
+      overflow-y: auto;
+      overflow-x: hidden;  /* sin barra horizontal aunque algo sobresalga */
+      /* Estado inicial: fuera de pantalla por la derecha */
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Clase que activa la animación de entrada */
+    #panel-detalle.visible {
+      transform: translateX(0);
+    }
+
+    /* Cabecera del panel */
+    .panel-cabecera {
+      padding: 20px 18px 14px;
+      border-bottom: 1px solid rgba(0, 102, 179, 0.15);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .panel-num {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--blanco);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--negro);
+      flex-shrink: 0;
+    }
+
+    /* Botón de cerrar panel × */
+    .btn-cerrar {
+      background: none;
+      border: none;
+      color: var(--gris-apagado);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      transition: color 0.15s;
+    }
+
+    .btn-cerrar:hover { color: var(--blanco); }
+
+    /* Cuerpo del panel */
+    .panel-cuerpo {
+      padding: 16px 18px 24px;
+    }
+
+    /* Foto del componente */
+    #panel-foto {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: auto;            /* altura proporcional al ancho */
+      object-fit: contain;
+      margin-bottom: 14px;
+      display: block;
+      border: 0;
+      background: transparent;
+      border-radius: 14px;
+      -webkit-mask-image:
+        linear-gradient(to right,  transparent 0%, #000 3%, #000 97%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      -webkit-mask-composite: source-in;
+              mask-image:
+        linear-gradient(to right,  transparent 0%, #000 3%, #000 97%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+              mask-composite: intersect;
+    }
+
+    /* Categoría del componente */
+    #panel-categoria {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px;
+      color: var(--azul);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Nombre del componente */
+    #panel-nombre {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--blanco);
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    /* Descripción corta */
+    #panel-desc {
+      font-size: 12px;
+      color: var(--gris);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    /* Tabla de especificaciones */
+    .panel-specs-titulo {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px;
+      color: var(--gris-apagado);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    #panel-specs {
+      margin-bottom: 18px;
+    }
+
+    /* Cada fila de la tabla de specs */
+    .spec-fila {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(0, 102, 179, 0.1);
+    }
+
+    .spec-clave {
+      font-size: 10px;
+      color: var(--gris-apagado);
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .spec-valor {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blanco);
+      font-family: 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.3px;
+      text-align: right;
+      max-width: 160px;
+    }
+
+    /* Botón "Ver ficha técnica completa" — transparente por defecto */
+    #panel-btn-detalle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 11px;
+      background: transparent;
+      border: 1px solid rgba(0, 102, 179, 0.35);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    #panel-btn-detalle:hover {
+      background: var(--azul);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+
+    /* ── SUBTIPOS DEL PANEL ─────────────────────────────────── */
+    .subtipo {
+      border-top: 1px solid rgba(0,102,179,0.15);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+    .subtipo:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+    .subtipo-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--blanco);
+      margin-bottom: 5px;
+    }
+
+    .subtipo-desc {
+      font-size: 11px;
+      color: var(--gris-apagado);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .subtipo-img {
+      width: 100%;
+      max-width: 100%;         /* nunca exceder el ancho del panel */
+      min-width: 0;            /* permite encoger dentro del contenedor */
+      height: auto;            /* altura proporcional al ancho (sin deformar) */
+      object-fit: contain;
+      display: block;
+      margin-bottom: 10px;
+      border: 0;               /* sin recuadro */
+      background: transparent;  /* sin cajetín de fondo */
+      border-radius: 14px;     /* esquinas redondeadas */
+      /* Fundido en los 4 bordes: transparente en el borde -> opaco hacia
+         ~3% del ancho/alto. Combina un gradiente horizontal y uno
+         vertical (se intersecan), una sola regla válida para cualquier
+         tamaño de imagen, sin procesar archivos. */
+      -webkit-mask-image:
+        linear-gradient(to right,  transparent 0%, #000 3%, #000 97%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      -webkit-mask-composite: source-in;   /* intersección (Safari/Chrome) */
+              mask-image:
+        linear-gradient(to right,  transparent 0%, #000 3%, #000 97%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+              mask-composite: intersect;    /* intersección (estándar) */
+    }
+
+    .subtipo-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 9px;
+      background: transparent;
+      border: 1px solid rgba(0, 102, 179, 0.35);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .subtipo-btn:hover {
+      background: var(--azul);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+
+     /* Grilla de imágenes */
+     .grilla-imagenes {
+       display: flex;
+       flex-direction: column;
+       gap: 6px;
+       margin-top: 14px;
+       width: 100%;
+       box-sizing: border-box;
+     }
+     .grilla-img-wrap {
+       width: 100%;
+       box-sizing: border-box;
+       border: 2px solid transparent;
+       transition: border-color 0.2s;
+       background: var(--negro-3);
+       padding: 4px;
+     }
+     .grilla-img-wrap img,
+     .grilla-img {
+       width: 98%;
+       height: auto;
+       object-fit: contain;
+       display: block;
+       margin: 0 auto;
+     }
+     .grilla-img-wrap.resaltado {
+       border-color: rgba(245, 215, 142, 0.85);
+     }
+
+    /* Ítems de lista con hover */
+    .item-lista-hover {
+      cursor: default;
+      transition: color 0.15s;
+    }
+    .item-lista-hover:hover {
+      color: #F5E8B0;
+    }
+
+    /* Ítems del kit de empalme */
+    .item-kit-fila {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(0,102,179,0.08);
+    }
+    .item-kit-num {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: var(--gris-apagado);
+      flex-shrink: 0;
+      width: 16px;
+    }
+    .item-kit-texto {
+      font-size: 11px;
+      color: var(--gris);
+      flex: 1;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+    .btn-mostrar {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      background: rgba(0,102,179,0.1);
+      border: 1px solid rgba(0,102,179,0.3);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-mostrar:hover {
+      background: rgba(0,102,179,0.3);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+    .btn-mostrar.activo,
+    .btn-mostrar-polea.activo {
+      background: rgba(245,166,35,0.15) !important;
+      border-color: var(--naranja) !important;
+      color: var(--naranja) !important;
+    }
+
+    /* Botones Vista en corte / Vista en capas */
+    .grupo-vistas {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+    .btn-vista {
+      flex: 1;
+      padding: 7px 0;
+      background: rgba(0, 102, 179, 0.08);
+      border: 1px solid rgba(0, 102, 179, 0.25);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn-vista:hover {
+      background: rgba(0, 102, 179, 0.25);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+    .btn-vista.activo {
+      background: rgba(0, 102, 179, 0.35);
+      border-color: var(--azul);
+      color: var(--blanco);
+      box-shadow: inset 0 0 0 1px rgba(0, 102, 179, 0.5);
+    }
+
+    /* Botón de corte dentro del panel — mismo estilo que btn-control */
+    #btn-polea-panel {
+      height: 30px;
+      padding: 0 10px;
+      background: rgba(0, 102, 179, 0.1);
+      border: 1px solid rgba(0, 102, 179, 0.25);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #btn-polea-panel:hover {
+      background: rgba(0, 102, 179, 0.3);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+    #btn-polea-panel.activo {
+      background: rgba(245, 166, 35, 0.15);
+      border-color: var(--naranja);
+      color: var(--naranja);
+    }
+
+    #btn-prensa-panel {
+      height: 30px;
+      padding: 0 10px;
+      background: rgba(0, 102, 179, 0.1);
+      border: 1px solid rgba(0, 102, 179, 0.25);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #btn-prensa-panel:hover {
+      background: rgba(0, 102, 179, 0.3);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+    #btn-prensa-panel.activo {
+      background: rgba(245, 166, 35, 0.15);
+      border-color: var(--naranja);
+      color: var(--naranja);
+    }
+
+    #btn-corte-panel {
+      height: 30px;
+      padding: 0 10px;
+      background: rgba(0, 102, 179, 0.1);
+      border: 1px solid rgba(0, 102, 179, 0.25);
+      color: var(--gris);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #btn-corte-panel:hover {
+      background: rgba(0, 102, 179, 0.3);
+      border-color: var(--azul);
+      color: var(--blanco);
+    }
+    #btn-corte-panel.activo {
+      background: rgba(245, 166, 35, 0.15);
+      border-color: var(--naranja);
+      color: var(--naranja);
+    }
+
+    /* ==========================================================
+       FOOTER
+       ========================================================== */
+    footer {
+      background: #030810;
+      border-top: 1px solid rgba(0, 102, 179, 0.2);
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-marca {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 4px;
+    }
+
+    .footer-copy {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: var(--gris-apagado);
+      letter-spacing: 1px;
+    }
+
+    .footer-contacto {
+      font-size: 12px;
+      color: var(--gris-apagado);
+    }
+
+    .footer-contacto a {
+      color: var(--azul);
+      text-decoration: none;
+    }
+
+    .footer-contacto a:hover { color: var(--naranja); }
+
+    /* ==========================================================
+       TOAST — mensaje breve que aparece y desaparece
+       ========================================================== */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--azul);
+      color: var(--blanco);
+      padding: 9px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      border-left: 3px solid var(--naranja);
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    /* La clase 'visible' activa el toast */
+    #toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ===========================================================
+       NAVBAR — barra de navegación superior
+       =========================================================== -->
+  <!-- ===========================================================
+       SECCIÓN VIEWER — ocupa 100% de la pantalla
+       =========================================================== -->
+  <section id="seccion-viewer">
+
+    <!-- Panel de carga (visible mientras Three.js carga el GLB) -->
+    <!-- viewer.js lo oculta cuando termina la carga             -->
+    <div id="loading-panel">
+      <div class="carga-logo">3D<span> VIEW</span></div>
+      <div class="barra-progreso-wrap">
+        <div id="loading-bar"></div>
+      </div>
+      <span id="loading-pct">0%</span>
+      <p id="loading-msg">
+        Cargando modelo 3D...
+      </p>
+    </div>
+
+    <!-- Área del canvas 3D -->
+    <!-- Three.js busca este div por id="canvas-area" y agrega
+         su propio elemento <canvas> adentro automáticamente   -->
+    <div id="canvas-area">
+
+      <!-- Canvas donde Three.js dibuja — viewer.js lo usa -->
+      <canvas id="viewer-canvas"></canvas>
+
+      <!-- Placeholder si Three.js no cargó (para debug) -->
+      <div id="canvas-placeholder" style="display:none;">
+        <span>⚠</span>
+        <span>Three.js no cargó. Revisa la consola (F12)</span>
+      </div>
+
+      <!-- (esquinas decorativas eliminadas) -->
+
+      <!-- HUD superior con estado del viewer -->
+      <div class="hud-superior">
+        <span><div class="hud-dot"></div></span>
+        <span id="hud-modelo">MODELO 3D INTERACTIVO</span>
+        <span>·</span>
+        <span id="hud-arrastra">ARRASTRA PARA ROTAR</span>
+      </div>
+
+      <!-- Botón: volver la cámara a su posición inicial -->
+      <button id="btn-cam-inicial" title="Volver a inicio"
+              onclick="volverAlInicio();">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9.5 12 3l9 6.5"/>
+          <path d="M5 8.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5"/>
+          <path d="M9.5 21v-6h5v6"/>
+        </svg>
+        <span class="btn-cam-texto">Volver a inicio</span>
+      </button>
+
+      <!-- Barra vertical con los títulos de los 11 hotspots.
+           viewer.js la rellena. Se esconde a la izquierda cuando se abre
+           un panel lateral (sincronizada con su animación). -->
+      <div id="barra-titulos"></div>
+
+    </div>
+
+    <!-- Contenedor de etiquetas de hotspots -->
+    <!-- viewer.js crea los elementos .hotspot-label aquí     -->
+    <!-- y los posiciona en cada frame según la proyección 3D -->
+    <div id="hotspots-container"></div>
+
+    <!-- Panel lateral de detalle del componente -->
+    <!-- Se activa con la clase 'visible' desde viewer.js     -->
+    <div id="panel-detalle">
+
+      <!-- Cabecera del panel -->
+      <div class="panel-cabecera">
+        <div class="panel-num" id="panel-num">1</div>
+        <button class="btn-cerrar" onclick="cerrarPanel()" title="Cerrar">×</button>
+      </div>
+
+      <!-- Cuerpo del panel -->
+      <div class="panel-cuerpo">
+
+        <!-- Foto principal (solo si no hay subtipos) -->
+        <img id="panel-foto" src="" alt="Componente" style="display:none;">
+
+        <!-- Metadatos del componente -->
+        <span id="panel-categoria">CATEGORÍA</span>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <div id="panel-nombre" style="margin-bottom:0; min-width:0;">Nombre del componente</div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <div id="panel-boton-corte" style="display:none;">
+              <button
+                id="btn-corte-panel"
+                onclick="toggleDetalleCorte(document.getElementById('btn-corte'))"
+                title="Mostrar detalle de corte de la banda">
+                ✂ Corte correa
+              </button>
+            </div>
+            <div id="panel-boton-polea" style="display:none;">
+              <button
+                id="btn-polea-panel"
+                onclick="toggleDetallePolea(document.getElementById('btn-polea'))"
+                title="Mostrar detalle de polea">
+                ⚙ Detalle polea
+              </button>
+            </div>
+            <div id="panel-boton-prensa" style="display:none;">
+              <button
+                id="btn-prensa-panel"
+                onclick="toggleDetallePrensa(document.getElementById('btn-prensa'))"
+                title="Mostrar detalle de prensado">
+                🔩 Detalle prensado
+              </button>
+            </div>
+          </div>
+        </div>
+        <p id="panel-desc">Descripción del componente.</p>
+
+        <!-- Contenedor de subtipos — viewer.js lo llena si el
+             hotspot tiene el campo "subtipos" en el JSON.
+             Si no hay subtipos, muestra las specs simples. -->
+        <div id="panel-subtipos"></div>
+
+        <!-- Specs simples (hotspots sin subtipos) -->
+        <div id="panel-specs-simple">
+          <div class="panel-specs-titulo" id="panel-specs-titulo-label" style="display:none;">ESPECIFICACIONES</div>
+          <div id="panel-specs"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =========================================================
+         BARRA DE COMANDOS INFERIOR
+         ========================================================= -->
+    <div class="barra-comandos">
+
+      <!-- Grupo de acciones de vista -->
+      <button
+        class="btn-control"
+        id="btn-animacion"
+        onclick="toggleAnimacion(this)"
+        title="Iniciar / detener animación de la banda">
+        ▶ Animación
+      </button>
+
+      <!-- Controles de rotación del cuerpo animado -->
+      <!-- Estos botones llaman a funciones expuestas por viewer.js
+           a través del objeto window.beltViewer                  -->
+      <button
+        class="btn-control"
+        id="btn-corte"
+        onclick="toggleDetalleCorte(this)"
+        title="Mostrar detalle de corte de la banda">
+        ✂ Corte correa
+      </button>
+
+      <button
+        class="btn-control"
+        id="btn-polea"
+        onclick="toggleDetallePolea(this)"
+        title="Mostrar detalle de polea">
+        ⚙ Detalle polea
+      </button>
+
+      <button
+        class="btn-control"
+        id="btn-prensa"
+        onclick="toggleDetallePrensa(this)"
+        title="Mostrar detalle de prensado">
+        🔩 Detalle prensado
+      </button>
+
+      <!-- Botón que baja a la sección de tarjetas de componentes -->
+
+    </div><!-- fin barra-comandos -->
+
+  </section><!-- fin seccion-viewer -->
+
+  <!-- ===========================================================
+       SECCIÓN DE COMPONENTES — listado con tarjetas
+       Aparece al hacer scroll hacia abajo
+       =========================================================== -->
+
+  <!-- ===========================================================
+       FOOTER
+       =========================================================== -->
+  <footer></footer>
+
+  <!-- ===========================================================
+       TOAST — mensaje breve de feedback al usuario
+       La clase 'visible' la agrega y quita viewer.js
+       =========================================================== -->
+  <div id="toast"></div>
+
+  <!-- ===========================================================
+       LIBRERÍAS JAVASCRIPT
+       Se cargan AL FINAL del body para no bloquear el renderizado
+       del HTML. Si se cargaran en el <head>, el browser esperaría
+       a descargarlos antes de mostrar cualquier cosa en pantalla.
+
+       En producción (cuando el sitio sea público), estas librerías
+       deberían estar en la carpeta assets/libs/ para uso offline.
+       =========================================================== -->
+
+  <!-- Three.js r128 — librerías LOCALES para uso offline en el tótem.
+       (Originalmente venían por CDN; se empaquetaron en libs/ para que
+        el kiosco funcione sin conexión a internet.) -->
+  <script src="libs/three.min.js"></script>
+
+  <!-- GLTFLoader: necesario para leer archivos .glb -->
+  <script src="libs/GLTFLoader.js"></script>
+
+  <!-- OrbitControls: rotar, zoom y paneo con mouse/táctil -->
+  <script src="libs/OrbitControls.js"></script>
+
+  <!-- ===========================================================
+       JAVASCRIPT INLINE — funciones de los botones de la barra
+       Estas funciones son simples y solo coordinan la UI.
+       La lógica pesada vive en viewer.js
+       =========================================================== -->
+  <script>
+
+    // El zoom del navegador está permitido (web estándar). La rueda y el
+    // pellizco sobre el canvas 3D los gestiona OrbitControls (zoom de
+    // cámara); fuera del canvas se comportan como en cualquier página.
+
+    // ── ROTACIÓN AUTOMÁTICA ──────────────────────────────────
+    // Por ahora el buzón es estático (sin animación de movimiento).
+    // Esta función reserva el espacio para cuando agreges animaciones.
+    
+
+    // ── RESTABLECER VISTA ────────────────────────────────────
+    
+
+    // ── SELECCIONAR VARIANTE ─────────────────────────────────
+    // Cuando tengas más modelos GLB, esta función los cargará.
+    // Por ahora solo marca el botón como activo.
+    
+
+    // ── CAMBIAR COLOR DE LA ESTRUCTURA ──────────────────────
+    // Encuentra el material del modelo por su nombre y cambia el color.
+    // El nombre 'estructura_portante' debe coincidir exactamente
+    // con el nombre del componente en Fusion 360.
+    
+
+    // ── DETALLE CORTE BANDA ──────────────────────────────────
+    let corteActivo = false;
+
+    // Activa una vista (corte/capas) y sincroniza botones
+    
+
+    // Resetea botones de vista:
+    // — grupo textil: primer botón activo (textil_corte)
+    // — grupo cable: ningún botón activo (la vista de cable no se activa por defecto)
+    
+
+    // Vista activa al momento de ocultar — se restaura al volver a activar
+    // Expuesta en window para que viewer.js la lea al crear los botones
+    let _vistaAlOcultar = null;
+    Object.defineProperty(window, 'vistaObjetivoCorte', {
+      get: function() { return _vistaAlOcultar; }
+    });
+
+    // Aplicar visualmente un btn-vista por su data-vista
+    
+
+    // Restaurar la vista guardada al ocultar (o por defecto si no hay)
+    
+
+    // Exponer para que viewer.js active polea con callback post-animación
+    window.activarDetallePoleaDesdeViewer = function(cuerpos, callback) {
+      if (!poleaActivo) {
+        const btnBarra = document.getElementById('btn-polea');
+        // Pasar cuerpos a activarDetallePolea para que los use al llegar
+        if (window.beltViewer) window.beltViewer.activarDetallePolea(cuerpos);
+        // Actualizar estado visual del botón barra/panel
+        poleaActivo = true;
+        const btnPanel = document.getElementById('btn-polea-panel');
+        if (btnBarra) { btnBarra.classList.add('activo'); setBtnTxt(btnBarra, '⚙ Ocultar detalle'); }
+        if (btnPanel) { btnPanel.classList.add('activo'); setBtnTxt(btnPanel, '⚙ Ocultar detalle'); }
+        mostrarToast('Detalle de polea activado');
+        // Esperar animación de cámara (3s) + margen, luego callback
+        setTimeout(function() { if (callback) callback(); }, 3200);
+      } else {
+        if (callback) callback();
+      }
+    };
+
+    // Exponer para que viewer.js active corte con una vista específica
+    // Exponer para llamadas externas desde viewer.js
+    window.toggleDetalleCorteExterno = function() {
+      if (!window.beltViewer) return;
+      corteActivo = true;
+      const btnBarra = document.getElementById('btn-corte');
+      const btnPanel = document.getElementById('btn-corte-panel');
+      if (btnBarra) { btnBarra.classList.add('activo'); setBtnTxt(btnBarra, '✂ Ocultar corte'); }
+      if (btnPanel) { btnPanel.classList.add('activo'); setBtnTxt(btnPanel, '✂ Ocultar corte'); }
+      const vistaInicio = window._vistaInicioCorte || null;
+      window._vistaInicioCorte = null;
+      window.beltViewer.activarDetalleCorte(vistaInicio);
+      // Marcar btn-vista correcto inmediatamente
+      if (vistaInicio) {
+        requestAnimationFrame(function() {
+          document.querySelectorAll('.btn-vista').forEach(function(b) {
+            b.classList.toggle('activo', b.dataset.vista === vistaInicio);
+          });
+        });
+      }
+    };
+
+    function toggleDetalleCorte(btn) {
+      if (!window.beltViewer) { mostrarToast('El viewer aún está cargando'); return; }
+      if (!window.beltViewer.getModoCorteActivo() && window.beltViewer.getModoPoleaActivo()) {
+        mostrarToast('Para acceder a ✂ Corte correa, primero presione ⚙ Ocultar polea para finalizar la animación actual');
+        return;
+      }
+      if (!window.beltViewer.getModoCorteActivo() && window.beltViewer.getModoPrensa()) {
+        mostrarToast('Para acceder a ✂ Corte correa, primero presione 🔩 Ocultar prensado para finalizar la animación actual');
+        return;
+      }
+      if (window.beltViewer.estaRutinaCorriendo && window.beltViewer.estaRutinaCorriendo()) {
+        mostrarToast('Espera que termine la animación actual');
+        return;
+      }
+      corteActivo = !corteActivo;
+
+      const btnBarra = document.getElementById('btn-corte');
+      const btnPanel = document.getElementById('btn-corte-panel');
+
+      if (corteActivo) {
+        window.beltViewer.activarDetalleCorte(window._vistaInicioCorte || null);
+        if (btnBarra) { btnBarra.classList.add('activo'); setBtnTxt(btnBarra, '✂ Ocultar corte'); btnBarra.title = 'Desactivar vista de corte'; }
+        if (btnPanel) { btnPanel.classList.add('activo'); setBtnTxt(btnPanel, '✂ Ocultar corte'); btnPanel.title = 'Desactivar vista de corte'; }
+        window._vistaInicioCorte = null; // limpiar tras uso
+        mostrarToast('Vista de corte activada');
+      } else {
+        // Guardar la vista activa ANTES de limpiar
+        const btnVistaActivo = document.querySelector('.btn-vista.activo');
+        _vistaAlOcultar = btnVistaActivo ? btnVistaActivo.dataset.vista : null;
+        // Limpiar para que al reabrir el panel sin activar corte no quede marcado
+        setTimeout(function() { _vistaAlOcultar = null; }, 100);
+
+        // Limpiar TODOS los botones de vista y Mostrar
+        document.querySelectorAll('.btn-vista.activo').forEach(b => b.classList.remove('activo'));
+        document.querySelectorAll('.btn-mostrar.activo').forEach(b => b.classList.remove('activo'));
+
+        window.beltViewer.desactivarDetalleCorte();
+        if (btnBarra) { btnBarra.classList.remove('activo'); setBtnTxt(btnBarra, '✂ Corte correa'); btnBarra.title = 'Mostrar detalle de corte de la banda'; }
+        if (btnPanel) { btnPanel.classList.remove('activo'); setBtnTxt(btnPanel, '✂ Corte correa'); btnPanel.title = 'Mostrar detalle de corte de la banda'; }
+        mostrarToast('Restaurando vista normal...');
+      }
+    }
+
+    // ── DETALLE POLEA ────────────────────────────────────────
+    let poleaActivo = false;
+
+    function toggleDetallePolea(btn) {
+      if (!window.beltViewer) { mostrarToast('El viewer aún está cargando'); return; }
+      if (window.beltViewer.estaRutinaCorriendo && window.beltViewer.estaRutinaCorriendo()) {
+        mostrarToast('Espera que termine la animación actual');
+        return;
+      }
+      if (!window.beltViewer.getModoPoleaActivo() && window.beltViewer.getModoCorteActivo()) {
+        mostrarToast('Para acceder a ⚙ Detalle polea, primero presione ✂ Ocultar corte para finalizar la animación actual');
+        return;
+      }
+      if (!window.beltViewer.getModoPoleaActivo() && window.beltViewer.getModoPrensa()) {
+        mostrarToast('Para acceder a ⚙ Detalle polea, primero presione 🔩 Ocultar prensado para finalizar la animación actual');
+        return;
+      }
+
+      poleaActivo = !poleaActivo;
+
+      const btnBarra = document.getElementById('btn-polea');
+      const btnPanel = document.getElementById('btn-polea-panel');
+
+      if (poleaActivo) {
+        window.beltViewer.activarDetallePolea();
+        if (btnBarra) { btnBarra.classList.add('activo'); setBtnTxt(btnBarra, '⚙ Ocultar detalle'); btnBarra.title = 'Desactivar detalle de polea'; }
+        if (btnPanel) { btnPanel.classList.add('activo'); setBtnTxt(btnPanel, '⚙ Ocultar detalle'); btnPanel.title = 'Desactivar detalle de polea'; }
+        mostrarToast('Detalle de polea activado');
+      } else {
+        window.beltViewer.desactivarDetallePolea();
+        if (btnBarra) { btnBarra.classList.remove('activo'); setBtnTxt(btnBarra, '⚙ Detalle polea'); btnBarra.title = 'Mostrar detalle de polea'; }
+        if (btnPanel) { btnPanel.classList.remove('activo'); setBtnTxt(btnPanel, '⚙ Detalle polea'); btnPanel.title = 'Mostrar detalle de polea'; }
+        mostrarToast('Restaurando vista normal...');
+      }
+    }
+
+    // ── DETALLE PRENSADO ─────────────────────────────────────
+    let prensaActivo = false;
+
+    // ── Helper: detectar modo activo y retornar info para mensaje ──
+    window.getModoActivoInfo = function getModoActivoInfo() {
+      if (!window.beltViewer) return null;
+      if (window.beltViewer.getModoCorteActivo())  return { nombre: '✂ Corte correa',    ocultar: '✂ Ocultar corte' };
+      if (window.beltViewer.getModoPoleaActivo())  return { nombre: '⚙ Detalle polea',   ocultar: '⚙ Ocultar polea' };
+      if (window.beltViewer.getModoPrensa())       return { nombre: '🔩 Detalle prensado', ocultar: '🔩 Ocultar prensado' };
+      return null;
+    }
+
+    // Botón "Volver al inicio" (esquina superior izquierda del visualizador).
+    // - Si hay un modo activo (Corte / Polea / Prensa) NO se puede usar:
+    //   se avisa que primero hay que cerrar esa simulación con su botón.
+    // - Si no hay modo activo: cierra el panel lateral abierto (si lo hay)
+    //   y devuelve la cámara a su posición inicial.
+    function volverAlInicio() {
+      if (!window.beltViewer) return;
+      const modo = window.getModoActivoInfo();
+      if (modo) {
+        mostrarToast(txUIDin('ACCESO_VOLVER', modo.ocultar));
+        return;
+      }
+      const btn = document.getElementById('btn-cam-inicial');
+      // Cerrar panel lateral si está abierto
+      const panel = document.getElementById('panel-detalle');
+      if (panel && panel.classList.contains('visible') && window.beltViewer.cerrarPanel) {
+        window.beltViewer.cerrarPanel(true);
+      }
+      // Marcar el botón como presionado mientras dura la rutina de
+      // volver a la posición inicial; se desmarca al terminar.
+      if (btn) { btn.classList.add('activo'); btn.blur(); }
+      const finRutina = function () { if (btn) btn.classList.remove('activo'); };
+      // Volver la cámara a la posición inicial
+      if (window.volverCamaraInicial) {
+        window.volverCamaraInicial(finRutina);
+      } else {
+        finRutina();
+      }
+    }
+    window.volverAlInicio = volverAlInicio;
+
+    
+
+    // Exponer para llamadas desde viewer.js (botón en panel hotspot 7)
+    function toggleDetallePrensa(btn) {
+      if (!window.beltViewer) { mostrarToast('El viewer aún está cargando'); return; }
+      if (window.beltViewer.estaRutinaCorriendo && window.beltViewer.estaRutinaCorriendo()) {
+        mostrarToast('Espera que termine la animación actual');
+        return;
+      }
+      if (!window.beltViewer.getModoPrensa() && window.beltViewer.getModoCorteActivo()) {
+        mostrarToast('Para acceder a 🔩 Detalle prensado, primero presione ✂ Ocultar corte para finalizar la animación actual');
+        return;
+      }
+      if (!window.beltViewer.getModoPrensa() && window.beltViewer.getModoPoleaActivo()) {
+        mostrarToast('Para acceder a 🔩 Detalle prensado, primero presione ⚙ Ocultar polea para finalizar la animación actual');
+        return;
+      }
+      prensaActivo = !prensaActivo;
+      const btnBarra = document.getElementById('btn-prensa');
+      if (prensaActivo) {
+        window.beltViewer.activarDetallePrensa();
+        const btnPrensaPanel = document.getElementById('btn-prensa-panel');
+        if (btnBarra)       { btnBarra.classList.add('activo');       setBtnTxt(btnBarra, '🔩 Ocultar prensado'); }
+        if (btnPrensaPanel) { btnPrensaPanel.classList.add('activo'); setBtnTxt(btnPrensaPanel, '🔩 Ocultar prensado'); }
+        mostrarToast('Detalle de prensado activado');
+      } else {
+        window.beltViewer.desactivarDetallePrensa();
+        const btnPrensaPanelOff = document.getElementById('btn-prensa-panel');
+        if (btnBarra)          { btnBarra.classList.remove('activo');          setBtnTxt(btnBarra, '🔩 Detalle prensado'); }
+        if (btnPrensaPanelOff) { btnPrensaPanelOff.classList.remove('activo'); setBtnTxt(btnPrensaPanelOff, '🔩 Detalle prensado'); }
+        mostrarToast('Restaurando vista normal...');
+      }
+    }
+
+    // ── ANIMACIÓN DE LA BANDA ────────────────────────────────
+    // El botón Animación controla el movimiento del parche.
+    // Al activar  → inicia el movimiento
+    // Al desactivar → la banda completa el ciclo actual y
+    //                 se detiene en la posición inicial
+    window.animacionActiva = false;
+
+    function toggleAnimacion(btn) {
+      if (!window.beltViewer) {
+        mostrarToast('El viewer aún está cargando');
+        return;
+      }
+       // Bloquear si hay un modo activo (corte, polea o prensa)
+       if (window.getModoActivoInfo && window.getModoActivoInfo()) {
+         const modo = window.getModoActivoInfo();
+         mostrarToast(txUIDin('PARA_USAR_ANIM', modo.ocultar));
+         return;
+       }
+      // Bloquear si hay una rutina en curso (corte o ciclo completándose)
+      if (window.beltViewer.estaRutinaCorriendo && window.beltViewer.estaRutinaCorriendo()) {
+        // Permitir detener si la animación está activa (no durante ciclo de completado)
+        if (!window.animacionActiva) {
+          mostrarToast('Espera que termine la animación actual');
+          return;
+        }
+      }
+
+      window.animacionActiva = !window.animacionActiva;
+
+      if (window.animacionActiva) {
+        // ── INICIAR — loop continuo ────────────────────────
+        window.beltViewer.iniciarMovimientoParche();
+        btn.classList.add('activo');
+        setBtnTxt(btn, '⏸ Animación');
+        btn.title       = 'Soltar para detener en el próximo múltiplo';
+        mostrarToast('Animación iniciada');
+      } else {
+        // ── SOLTAR — completar hasta el próximo múltiplo ──
+        // detenerMovimientoParche() calcula el múltiplo y
+        // el loop se encarga de resetear y desactivar el botón
+        window.beltViewer.detenerMovimientoParche();
+        setBtnTxt(btn, '↻ Completando...');
+        btn.title       = 'Completando hasta el próximo punto de parada';
+        mostrarToast('Completando ciclo...');
+      }
+    }
+
+    // ── GENERAR TARJETAS DE COMPONENTES ─────────────────────
+    // Leer hotspots.json y construir las tarjetas del grid.
+    // Mismo JSON que usa viewer.js — una sola fuente de verdad.
+
+  </script>
+
+  <!-- viewer.js se carga DESPUÉS de las librerías y del script inline
+       porque necesita que THREE, GLTFLoader y OrbitControls
+       ya estén disponibles cuando empiece a ejecutarse              -->
+  <!-- ===========================================================
+       PUENTE CON LA APP CONTENEDORA
+       Cuando el viewer corre embebido en un <iframe> dentro del
+       kiosco, el navegador NO propaga los toques/clics del iframe
+       al document padre, así que el protector de pantalla (idle)
+       del kiosco no se reinicia. Aquí avisamos al padre en cada
+       interacción para que llame a resetIdle(). También escuchamos
+       el idioma que el padre nos envíe por postMessage.
+       Si el viewer se abre solo (no embebido), window.parent === window
+       y estos avisos no hacen nada.
+       =========================================================== -->
+  <script>
+    (function () {
+      var enIframe = window.parent && window.parent !== window;
+
+      // Avisar al padre para reiniciar el idle del kiosco
+      function avisarActividad() {
+        if (!enIframe) return;
+        try { window.parent.postMessage({ tipo: 'belt3d-actividad' }, '*'); }
+        catch (e) {}
+      }
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        window.addEventListener(ev, avisarActividad, { passive: true });
+      });
+
+      // Asigna a un botón su texto (en español canónico), guardándolo en
+      // dataset.textoEs y mostrando la traducción según el idioma activo.
+      function setBtnTxt(btn, textoEs) {
+        if (!btn) return;
+        btn.dataset.textoEs = textoEs;
+        var tr = (window.txUI || function (s) { return s; });
+        btn.textContent = tr(textoEs);
+      }
+      window.setBtnTxt = setBtnTxt;
+
+      // Aplica el idioma actual (window.VIEWER_LANG) a todos los textos
+      // fijos del visualizador: HUD, botones del ribbon y del panel,
+      // botón "Volver a inicio", y re-renderiza el sidebar de títulos y
+      // cualquier panel de hotspot que esté abierto.
+      function aplicarIdiomaViewer() {
+        var tr = (window.txUI || function (s) { return s; });
+        // HUD superior
+        var hudM = document.getElementById('hud-modelo');
+        var hudA = document.getElementById('hud-arrastra');
+        if (window.VIEWER_LANG === 'en') {
+          if (hudM) hudM.textContent = '3D INTERACTIVE MODEL';
+          if (hudA) hudA.textContent = 'DRAG TO ROTATE';
+        } else {
+          if (hudM) hudM.textContent = 'MODELO 3D INTERACTIVO';
+          if (hudA) hudA.textContent = 'ARRASTRA PARA ROTAR';
+        }
+        // Botón "Volver a inicio"
+        var bc = document.querySelector('.btn-cam-texto');
+        if (bc) bc.textContent = tr('Volver a inicio');
+        var bci = document.getElementById('btn-cam-inicial');
+        if (bci) bci.title = tr('Volver a inicio');
+        // Título de especificaciones (oculto por defecto)
+        var specLbl = document.getElementById('panel-specs-titulo-label');
+        if (specLbl) specLbl.textContent = (window.VIEWER_LANG === 'en') ? 'SPECIFICATIONS' : 'ESPECIFICACIONES';
+        // Botones del ribbon y del panel: respetar si están en estado activo
+        // (texto "Ocultar X") o normal. Se identifican por su texto actual.
+        var botones = ['btn-animacion','btn-corte','btn-polea','btn-prensa',
+                       'btn-corte-panel','btn-polea-panel','btn-prensa-panel'];
+        botones.forEach(function (id) {
+          var b = document.getElementById(id);
+          if (!b) return;
+          var esp = b.dataset.textoEs;   // texto español "canónico" si se guardó
+          var actual = (esp || b.textContent).trim();
+          // Guardar el texto español base la primera vez
+          if (!b.dataset.textoEs) b.dataset.textoEs = actual;
+          b.textContent = ' ' + tr(b.dataset.textoEs) + ' ';
+          if (b.title) b.title = tr(b.title);
+        });
+        // Re-render del sidebar de títulos y del panel abierto
+        if (window.beltViewer) {
+          if (typeof window.beltViewer.reconstruirBarraTitulos === 'function')
+            window.beltViewer.reconstruirBarraTitulos();
+          if (typeof window.beltViewer.refrescarPanelAbierto === 'function')
+            window.beltViewer.refrescarPanelAbierto();
+        }
+      }
+      window.aplicarIdiomaViewer = aplicarIdiomaViewer;
+
+      // Recibir idioma desde el padre (ES/EN).
+      window.addEventListener('message', function (e) {
+        var d = e.data || {};
+        if (d.tipo === 'belt3d-idioma' && (d.lang === 'es' || d.lang === 'en')) {
+          window.VIEWER_LANG = d.lang;
+          document.documentElement.lang = d.lang;
+          aplicarIdiomaViewer();
+        }
+      });
+    })();
+  </script>
+
+  <script src="viewer.js?v=2"></script>
+
+</body>
+</html>

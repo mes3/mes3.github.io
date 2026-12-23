@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conveyor 3D Visualizer — Ismael Mestre</title>
+<meta name="description" content="Interactive Three.js explorer of a conveyor belt transfer chute with component hotspots, cutaway views and a rendered animation.">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-page="conveyor-3d-visualizer" data-root="../">
+<div id="site-header" class="wrap"></div>
+<main class="wrap">
+  <p class="crumbs"><a href="../projects.html">2026 Projects</a> / 01</p>
+  <section class="proj-head">
+    <div>
+      <p class="eyebrow">Freelance · 3D web app · 2026</p>
+      <h1>Conveyor 3D Visualizer</h1>
+      <p class="lead" style="margin-top:14px">A touch-friendly 3D explorer of a conveyor belt transfer chute, built for a supplier of conveyor-belt solutions to show its product range at a mining trade fair.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><small>Client</small><b>Conveyor-belt solutions supplier (mining)</b></div>
+      <div class="fact"><small>Role</small><b>3D modelling, rendering in Maya &amp; web development</b></div>
+      <div class="fact"><small>Stack</small><b>Three.js · glTF · HTML/CSS/JS</b></div>
+      <div class="fact"><small>Delivery</small><b>Offline kiosk on tablet · ES/EN</b></div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tab-3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.6L12 12.5l8.7-4.9M12 22V12.5"/></svg>Explore the belt in 3D</button>
+    <button class="tab" data-tab="tab-video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>Belt simulation render</button>
+    <span class="spacer"></span>
+    <div class="lang-toggle" id="viewer-lang" title="Viewer language">
+      <button class="lang-btn active" data-lang="en">EN</button><button class="lang-btn" data-lang="es">ES</button>
+    </div>
+  </div>
+
+  <div class="tab-panel active" id="tab-3d">
+    <div class="viewer-wrap">
+      <iframe id="belt3dFrame" src="../viewer/index.html" title="Interactive 3D viewer — conveyor transfer chute" allow="fullscreen"></iframe>
+    </div>
+    <p class="viewer-note">Drag to rotate · scroll or pinch to zoom · tap a numbered component, or use the buttons for the animation and the cutaway views. The model is about 5 MB and may take a few seconds to load.</p>
+  </div>
+
+  <div class="tab-panel" id="tab-video">
+    <div class="video-wrap">
+      <video controls preload="metadata" playsinline poster="../assets/video/belt-simulation-poster.jpg">
+        <source src="../assets/video/belt-simulation.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="viewer-note">Rendered animation of the same conveyor model: splice and repair kits, vulcanizing presses, pulley lagging, chute linings, skirtboards, impact beds and idler stations.</p>
+  </div>
+
+  <section class="case">
+    <div class="case-main">
+      <div class="case-block">
+        <p class="eyebrow">The challenge</p>
+        <h2>Explain a whole product range on one screen</h2>
+        <p>The client sells many component families that all live on the same machine: splice and repair kits, pulley lagging, chute linings, skirtboards, idlers, impact beds and vulcanizing presses. At a trade-fair stand, visitors needed to see where each product sits on a real conveyor and why it matters, without a salesperson walking them through a catalogue.</p>
+      </div>
+      <div class="case-block">
+        <p class="eyebrow">What I did</p>
+        <h2>From CAD assembly to a kiosk app</h2>
+        <ul>
+          <li>Modelled the conveyor and transfer-chute assembly and exported it to glTF, keeping named bodies so each part can be highlighted from code.</li>
+          <li>Built the viewer in Three.js: 11 component hotspots linked to a side menu, body highlighting, an animation routine and dedicated cutaway views (belt cross-section, pulley lagging, vulcanizing press).</li>
+          <li>Wrote all content in Spanish and English and synchronised the language between the host app and the 3D viewer.</li>
+          <li>Adapted the interface for a tablet in landscape: touch handling, responsive layout and fixes for iOS-specific click and font issues.</li>
+          <li>Packaged every library locally so the kiosk runs fully offline, and checked layouts with automated headless screenshots.</li>
+          <li>Produced the rendered animation of the same model in Maya for the video section of the app.</li>
+        </ul>
+      </div>
+      <div class="case-block">
+        <p class="eyebrow">Result</p>
+        <h2>Self-guided product tour</h2>
+        <p>Visitors can rotate the conveyor, tap any component and read what it does and which options exist, in their own language. The version on this page is a generic copy of the delivered app: the client's brand, product photos and catalogue codes have been removed.</p>
+      </div>
+    </div>
+    <aside class="aside">
+      <div class="panel">
+        <h3>Tools</h3>
+        <div class="chips"><span class="chip">Three.js r128</span><span class="chip">GLTFLoader</span><span class="chip">OrbitControls</span><span class="chip">Vanilla JS</span><span class="chip">HTML / CSS</span><span class="chip">Maya</span><span class="chip">Headless testing</span></div>
+      </div>
+      <div class="panel">
+        <h3>Inside the viewer</h3>
+        <div class="std">
+          <div><b>11</b>component hotspots</div>
+          <div><b>4</b>glTF models (assembly + cutaways)</div>
+          <div><b>3</b>detail modes: belt cut, pulley, press</div>
+          <div><b>2</b>languages, switchable live</div>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script>
+/* Language bridge with the 3D viewer (iframe) */
+let viewerLang='en';
+const frame=document.getElementById('belt3dFrame');
+function sendLang(){ try{frame.contentWindow.postMessage({tipo:'belt3d-idioma',lang:viewerLang},'*');}catch(e){} }
+window.addEventListener('message',e=>{ if((e.data||{}).tipo==='belt3d-pide-idioma') sendLang(); });
+frame.addEventListener('load',()=>setTimeout(sendLang,300));
+document.querySelectorAll('#viewer-lang .lang-btn').forEach(b=>b.addEventListener('click',()=>{
+  viewerLang=b.dataset.lang;
+  document.querySelectorAll('#viewer-lang .lang-btn').forEach(x=>x.classList.toggle('active',x===b));
+  sendLang();
+}));
+document.addEventListener('tabchange',e=>{ document.getElementById('viewer-lang').style.visibility = e.detail==='tab-3d'?'visible':'hidden'; });
+</script>
+</body>
+</html>

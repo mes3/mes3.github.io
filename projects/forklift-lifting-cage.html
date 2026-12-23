@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forklift Lifting Cage — Ismael Mestre</title>
+<meta name="description" content="Structural calculation of a forklift-mounted lifting cage: linear static FEA in Inventor Nastran with analytical bolt validation to AISC 360.">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-page="forklift-lifting-cage" data-root="../">
+<div id="site-header" class="wrap"></div>
+<main class="wrap">
+  <p class="crumbs"><a href="../projects.html">2026 Projects</a> / 02</p>
+  <section class="proj-head">
+    <div>
+      <p class="eyebrow">Freelance · Structural calculation report · 2026</p>
+      <h1>Forklift Lifting Cage</h1>
+      <p class="lead" style="margin-top:14px">Structural verification of a steel cage that a forklift uses to carry up to 14 suspended loads. Finite element analysis in Inventor Nastran, checked against an analytical bolt calculation.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><small>Equipment</small><b>Below-the-hook forklift attachment</b></div>
+      <div class="fact"><small>Load</small><b>14 hooks × 74.7 kg</b></div>
+      <div class="fact"><small>Software</small><b>Autodesk Inventor Nastran</b></div>
+      <div class="fact"><small>Deliverable</small><b>Calculation report (Rev. 1)</b></div>
+    </div>
+  </section>
+
+  <div class="part-viewer" data-src="../assets/models/cage.glb"></div>
+
+  <div class="kpis" style="margin-top:18px">
+    <div class="kpi"><b>916 N</b><span>Design load per hook (DAF 1.25)</span></div>
+    <div class="kpi"><b>0.6 %</b><span>Equilibrium error, reactions vs. applied load</span></div>
+    <div class="kpi"><b>1.6</b><span>Lowest safety factor (hooks, A36)</span></div>
+    <div class="kpi"><b>&lt; 1 mm</b><span>Cage deflection vs. L/300 = 5 mm</span></div>
+  </div>
+
+  <section class="case">
+    <div class="case-main">
+      <div class="case-block">
+        <p class="eyebrow">The equipment</p>
+        <h2>A cage that hangs loads from a forklift</h2>
+        <p>The forklift tines slide into two rectangular hollow sections (RHS 200×100×6) at the base of the cage. The cage frame is made of RHS 50×50×5. Along the top beams, 6 mm A36 support plates are bolted on both sides; A36 hooks are bolted to those plates, and each hook carries a SAE 1045 pin from which one load ring hangs.</p>
+        <p>Under ASME B30.20 the cage is a below-the-hook lifting device of the forklift-attachment type, and ASME BTH-1 Design Category B (regular service) was used to set the dynamic amplification factor.</p>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Design load</p>
+        <h2>Load case</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Parameter</th><th class="num">Value</th></tr>
+          <tr><td>Nominal load per hook</td><td class="num">74.7 kg</td></tr>
+          <tr><td>Dynamic amplification factor (forklift travel, level floor)</td><td class="num">1.25</td></tr>
+          <tr><td>Design load per hook, F = W · g · DAF</td><td class="num">916 N</td></tr>
+          <tr><td>Hooks in use (outer positions)</td><td class="num">14</td></tr>
+          <tr><td>Total applied load + self-weight (221 kg)</td><td class="num">≈ 15.0 kN</td></tr>
+        </table></div>
+        <p style="margin-top:12px">The DAF must be raised to 1.50 if the forklift runs on rough or uneven floors.</p>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Finite element model</p>
+        <h2>How the model was built</h2>
+        <ul>
+          <li><b>Analysis:</b> linear static (Nastran SOL 101); small deformations and bonded welds, so no contact non-linearity was expected.</li>
+          <li><b>Mixed mesh:</b> shell elements (CQUAD4) for thin-walled RHS away from joints, solid elements (CTETRA) near joints and for plates, hooks and pins.</li>
+          <li><b>Bolts:</b> each bolt modelled as a bolt connector (CBEAM + RBE2), so its axial and shear forces can be extracted and checked by hand.</li>
+          <li><b>Welds:</b> bonded surface contact, i.e. assumed at least as strong as the base metal (weld checks to AWS D1.1 excluded from this revision).</li>
+          <li><b>Supports:</b> pinned at the fork pockets; one pocket fixed in X, Y, Z and the other in Y only, to avoid both rigid-body motion and artificial restraint forces.</li>
+          <li><b>Two models:</b> the full cage, plus a finely meshed hook-and-pin sub-model to resolve the hook stresses that the global mesh could not capture cleanly.</li>
+        </ul>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Validation</p>
+        <h2>Checking the model before trusting it</h2>
+        <p>Following ASME V&amp;V 10, two independent checks were made before reading stresses:</p>
+        <ul>
+          <li><b>Equilibrium:</b> support reactions of 7,538 N + 7,551 N = 15,089 N against an applied load of 14,993 N, a 0.6 % difference; reactions in the other directions were close to zero.</li>
+          <li><b>Analytical bolt check (AISC 360-16, Chapter J):</b> forces taken from the CBEAM elements. The most loaded bolt (pin to hook, M8 class 4.6) carries 909 N of shear against a design strength of 9,054 N (10 % utilisation); plate bearing is at 3 %.</li>
+          <li><b>Singularities:</b> stress peaks at bolt-hole edges, shell edge-to-surface joints and re-entrant corners were excluded using declared zones (1.5 × bolt diameter around holes, 2 × wall thickness at shell joints), per Saint-Venant's principle.</li>
+        </ul>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Results</p>
+        <h2>Stresses and safety factors</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Component</th><th class="num">σ<sub>VM</sub> max (MPa)</th><th class="num">F<sub>y</sub> (MPa)</th><th class="num">FS = F<sub>y</sub>/σ</th><th>Check</th></tr>
+          <tr><td>Hooks (ASTM A36)</td><td class="num">150</td><td class="num">250</td><td class="num">1.6</td><td class="ok">OK</td></tr>
+          <tr><td>Pin (SAE 1045, normalised)</td><td class="num">140</td><td class="num">310</td><td class="num">2.2</td><td class="ok">OK</td></tr>
+          <tr><td>Support plates (ASTM A36)</td><td class="num">95</td><td class="num">250</td><td class="num">2.6</td><td class="ok">OK</td></tr>
+          <tr><td>Cage frame (NCh 427 Grade A)</td><td class="num">71</td><td class="num">250</td><td class="num">3.5</td><td class="ok">OK</td></tr>
+        </table></div>
+        <p style="margin-top:12px">Acceptance criterion used in the report: FS ≥ 1.5 (EN 1993-1-1 basis). Maximum cage deflection is below 1 mm against a serviceability limit of L/300 = 5 mm; the 3.5 mm peak displacement occurs at the tip of the pin, which is governed by shear and bearing, not bending.</p>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Gallery</p>
+        <h2>Nastran results</h2>
+        <div class="gallery">
+          <figure class="figure"><img src="../assets/img/cage/cage-displacement.jpg" alt="Total displacement contour of the full lifting cage" loading="lazy"><figcaption><b>Global model, total displacement.</b> Full cage under the design load on all 14 hooks, supported at the two fork pockets.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/cage/support-plate-stress.jpg" alt="Von Mises stress on the support plate and hooks" loading="lazy"><figcaption><b>Support plate.</b> Peak von Mises stress of about 95 MPa in the mid-zone of the plate.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/cage/cage-joint-stress.jpg" alt="Von Mises stress at the rib to upper frame joint" loading="lazy"><figcaption><b>Rib to frame joint.</b> Most loaded area of the cage, about 71 MPa.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/cage/hook-pin-stress.jpg" alt="Hook and pin sub-model von Mises stress" loading="lazy"><figcaption><b>Hook and pin sub-model.</b> Pin peaks at about 140 MPa; the critical zone is the bolted pin-to-hook connection.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/cage/pin-displacement.jpg" alt="Displacement of the hook and pin sub-model" loading="lazy"><figcaption><b>Sub-model displacement</b> (scaled ×10). Maximum of 3.5 mm at the free end of the pin.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/cage/lower-cage-stress.jpg" alt="Stress concentration at the lower cage joint" loading="lazy"><figcaption><b>Lower frame joint, solid result.</b> An apparent 89 MPa hotspot…</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/cage/singularity-shell-check.jpg" alt="Shell stress check at the lower cage joint" loading="lazy"><figcaption><b>…checked with shell stresses</b>, which confirm it is a numerical singularity at an edge-to-surface joint, not a real stress.</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="panel">
+        <h3>Standards</h3>
+        <div class="std">
+          <div><b>NCh 427</b>Structural steel design (Chile)</div>
+          <div><b>AISC 360-16</b>Chapter J, bolted connections</div>
+          <div><b>ASME BTH-1</b>Below-the-hook devices, DAF</div>
+          <div><b>ASME B30.20</b>Equipment classification</div>
+          <div><b>EN 1993-1-1</b>Partial factor γ<sub>M0</sub> = 1.0</div>
+          <div><b>ASME V&amp;V 10</b>FEA verification &amp; validation</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Materials</h3>
+        <div class="std">
+          <div><b>RHS frame</b>NCh 427 Gr. A, F<sub>y</sub> 250 MPa</div>
+          <div><b>Plates &amp; hooks</b>ASTM A36, F<sub>y</sub> 250 MPa</div>
+          <div><b>Pins</b>SAE 1045, F<sub>y</sub> 310 MPa</div>
+        </div>
+      </div>
+      <a class="cta-btn" href="../assets/docs/Lifting_Cage_FEA_Summary.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Calculation summary (PDF)</a>
+    </aside>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script src="../viewer/libs/three.min.js"></script>
+<script src="../viewer/libs/GLTFLoader.js"></script>
+<script src="../viewer/libs/OrbitControls.js"></script>
+<script src="../assets/js/part-viewer.js"></script>
+</body>
+</html>

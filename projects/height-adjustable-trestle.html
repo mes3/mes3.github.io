@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Height-Adjustable Trestle — Structural FEA and Drivetrain — Ismael Mestre</title>
+<meta name="description" content="Structural FEA in Inventor Nastran and drivetrain design calculation for a 1,500 kg height-adjustable trestle.">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-page="height-adjustable-trestle" data-root="../">
+<div id="site-header" class="wrap"></div>
+<main class="wrap">
+  <p class="crumbs"><a href="../projects.html">2026 Projects</a> / 03</p>
+  <section class="proj-head">
+    <div>
+      <p class="eyebrow">Freelance · Structural and machine design calculation · 2026</p>
+      <h1>Height-Adjustable Trestle</h1>
+      <p class="lead" style="margin-top:14px">A pair of heavy-duty trestles that lift and hold equipment of up to 1,500 kg; each one has to carry and move the full load on its own. I wrote two calculation reports: one for the steel structure, with finite element models, and one for the drivetrain.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><small>Capacity</small><b>1,500 kg per trestle</b></div>
+      <div class="fact"><small>Software</small><b>Autodesk Inventor Nastran</b></div>
+      <div class="fact"><small>Method</small><b>AISC 360 ASD · ISO / DIN machine elements</b></div>
+      <div class="fact"><small>Deliverables</small><b>Structural report (Rev. 7) · drivetrain report (Rev. 6)</b></div>
+    </div>
+  </section>
+
+  <div class="part-viewer" data-src="../assets/models/trestle.glb" data-xray="X_RAY_03, X_RAY_01:near"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tab-struct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.6L12 12.5l8.7-4.9M12 22V12.5"/></svg>Structure · FEA</button>
+    <button class="tab" data-tab="tab-drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Drivetrain · calculation</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-struct">
+  <div class="gallery" style="margin-top:6px">
+    <figure class="figure"><img src="../assets/img/trestle/m1-cad.jpg" alt="Moving frame M1, CAD model"><figcaption><b>M1 · moving frame.</b> Laser-cut A36 plates (6–10 mm), outer telescopic guides in A53 SCH 80 pipe and machined SAE 1045 bearing housings.</figcaption></figure>
+    <figure class="figure"><img src="../assets/img/trestle/m3-cad.jpg" alt="Fixed frame M3, CAD model"><figcaption><b>M3 · fixed frame.</b> Floor plates, a tie between columns, inner telescopic guides and the plates that receive the ball-screw nut flanges.</figcaption></figure>
+  </div>
+
+  <div class="kpis" style="margin-top:18px">
+    <div class="kpi"><b>70 %</b><span>Peak von Mises in M1 (105 of 150 MPa)</span></div>
+    <div class="kpi"><b>0.8 %</b><span>Equilibrium error, both FE models</span></div>
+    <div class="kpi"><b>&lt; 3 %</b><span>Mesh convergence, 4 → 3 mm elements</span></div>
+    <div class="kpi"><b>7.47</b><span>Safety factor against overturning</span></div>
+  </div>
+
+  <section class="case">
+    <div class="case-main">
+      <div class="case-block">
+        <p class="eyebrow">Approach</p>
+        <h2>Two FE models plus hand calculations</h2>
+        <p>The frames are welded assemblies of plates of different thicknesses, with no continuous prismatic members, so the beam checks of AISC 360 Chapters F and G do not apply. Each frame was therefore modelled in Inventor Nastran, and the models were validated the way ASME V&amp;V 10 recommends when no closed-form solution exists: by checking equilibrium and mesh convergence.</p>
+        <ul>
+          <li><b>M1 · moving frame:</b> 1,500 kg service load on a 176 × 60 mm zone between the centring stops (1.39 MPa), plus self-weight. Supported only vertically at the screw bearing seats and only horizontally inside the guides, so no artificial restraint forces can appear.</li>
+          <li><b>M3 · fixed frame:</b> the screw-nut reactions taken from M1, plus self-weight, on a statically determinate set of floor supports.</li>
+          <li><b>Mesh:</b> second-order tetrahedra, 3 mm (at least two elements through the thinnest 6 mm plate): 3.6 million elements in M1 and 1.8 million in M3.</li>
+          <li><b>By hand:</b> telescopic guide pads and tubes, guide clearance, bolted joints (forces extracted from the models) and overall stability, including a 5 % accidental horizontal push.</li>
+        </ul>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Validation</p>
+        <h2>Checking the models</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Check</th><th>M1 · moving frame</th><th>M3 · fixed frame</th></tr>
+          <tr><td>Sum of vertical reactions vs. statics</td><td>16.12 vs 16.25 kN (0.8 %)</td><td>16.68 vs 16.81 kN (0.8 %)</td></tr>
+          <tr><td>Load sharing</td><td>8.073 / 8.064 kN between screws (0.11 %)</td><td>4.10 / 4.24 / 4.09 / 4.24 kN, all in compression</td></tr>
+          <tr><td>Horizontal reactions</td><td>5.6 N (0.03 % of vertical)</td><td>0 N</td></tr>
+          <tr><td>Mesh convergence, 4 → 3 mm</td><td>102 → 105 MPa (2.8 %)</td><td>39 → 40 MPa (2.5 %)</td></tr>
+        </table></div>
+        <p style="margin-top:12px">The 105 MPa peak sits in the plate just below the load zone, away from supports and bolt holes, and it stabilises as the mesh is refined, so it is a real stress, not a singularity. Peaks at bolt-hole edges do not converge and were excluded; bolt forces were taken as integrated resultants instead.</p>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Results</p>
+        <h2>Utilisation of the structural checks</h2>
+        <p style="margin-bottom:16px">Allowable stresses from AISC 360 ASD (σ<sub>adm</sub> = 0.6 F<sub>y</sub> = 150 MPa for A36). Deflection limit L/180 (IBC 2021 Table 1604.3), since the trestle carries no finishes or brittle elements: 6.1 mm for M1 and 4.7 mm for M3.</p>
+        <div class="panel">
+          <div class="bars">
+            <div class="bar-row top"><div class="bar-label">Guide pads, UHMW-PE<small>contact pressure at maximum height</small></div><div class="bar-track"><div class="bar-fill" style="width:78.0%"></div></div><div class="bar-val">78.0 %</div></div>
+            <div class="bar-row top"><div class="bar-label">Telescopic guide clearance<small>thermal + frame deformation, of 0.1 mm</small></div><div class="bar-track"><div class="bar-fill" style="width:73.0%"></div></div><div class="bar-val">73.0 %</div></div>
+            <div class="bar-row top"><div class="bar-label">Moving frame M1<small>von Mises, under the load zone</small></div><div class="bar-track"><div class="bar-fill" style="width:70.0%"></div></div><div class="bar-val">70.0 %</div></div>
+            <div class="bar-row"><div class="bar-label">Fixed frame M3<small>deflection, L/180</small></div><div class="bar-track"><div class="bar-fill" style="width:64.3%"></div></div><div class="bar-val">64.3 %</div></div>
+            <div class="bar-row"><div class="bar-label">M8 bolts, top cover to joint plate<small>shear, bearing-type joint</small></div><div class="bar-track"><div class="bar-fill" style="width:49.5%"></div></div><div class="bar-val">49.5 %</div></div>
+            <div class="bar-row"><div class="bar-label">Fixed frame M3<small>von Mises, floor plates</small></div><div class="bar-track"><div class="bar-fill" style="width:26.7%"></div></div><div class="bar-val">26.7 %</div></div>
+            <div class="bar-row"><div class="bar-label">Global stability<small>overturning · FS = 7.47</small></div><div class="bar-track"><div class="bar-fill" style="width:13.4%"></div></div><div class="bar-val">13.4 %</div></div>
+            <div class="bar-row"><div class="bar-label">Global stability<small>sliding · FS = 8.00</small></div><div class="bar-track"><div class="bar-fill" style="width:12.5%"></div></div><div class="bar-val">12.5 %</div></div>
+            <div class="bar-row"><div class="bar-label">Moving frame M1<small>deflection, L/180</small></div><div class="bar-track"><div class="bar-fill" style="width:9.0%"></div></div><div class="bar-val">9.0 %</div></div>
+            <div class="bar-row"><div class="bar-label">Guide tubes, A53 SCH 80<small>bending</small></div><div class="bar-track"><div class="bar-fill" style="width:4.0%"></div></div><div class="bar-val">4.0 %</div></div>
+            <div class="bar-axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 % = allowable</span></div><div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Findings</p>
+        <h2>What the structure needed</h2>
+        <ul>
+          <li><b>Telescopic guide:</b> overturning is resisted by a couple between the two UHMW-PE guide pads. At full height the overlap drops to 123 mm, so pad force grows 4.2 times compared with the lowest position and pad pressure reaches 78 % of the allowable.</li>
+          <li><b>Guide clearance:</b> differential thermal expansion (ΔT = 30 °C) and frame deformation together use 73 % of the 0.1 mm diametral clearance, so the guides will not bind. That clearance cannot be met with pipe as supplied: both contact surfaces must be machined.</li>
+          <li><b>Bolted joints:</b> the most loaded joint (M8 class 8.8, top cover to joint plate) is at 49.5 % in shear but at 100.4 % of its slip resistance with mill-scale faces, so it is designed as a bearing-type joint (plate bearing 20.1 %). Blasting the faces (μ = 0.50) would make it slip-critical at 60.2 %.</li>
+          <li><b>Stability:</b> the trestle stands free on the floor. With the centre of gravity at full working height (870 mm), safety factors are 7.47 against overturning and 8.00 against sliding.</li>
+        </ul>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Gallery</p>
+        <h2>Nastran results</h2>
+        <div class="gallery">
+          <figure class="figure"><img src="../assets/img/trestle/m1-stress.jpg" alt="M1 von Mises stress, general view" loading="lazy"><figcaption><b>M1 · von Mises.</b> About 40 MPa in the load zone, which also has the maximum deflection (0.55 mm).</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/trestle/m1-stress-section.jpg" alt="M1 von Mises stress, longitudinal section" loading="lazy"><figcaption><b>M1 · section.</b> Peak of 105 MPa on the inner face just below the load zone.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/trestle/m3-stress.jpg" alt="M3 von Mises stress" loading="lazy"><figcaption><b>M3 · von Mises.</b> Maximum of about 40 MPa on the outer mid-zone of the floor plates.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/trestle/m3-displacement.jpg" alt="M3 total displacement" loading="lazy"><figcaption><b>M3 · total displacement.</b> 3.0 mm peak at the tie between columns, against 4.7 mm allowed.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/trestle/m3-horizontal-displacement.jpg" alt="M3 horizontal displacement at the column anchor" loading="lazy"><figcaption><b>M3 · horizontal displacement</b> at the column anchor: 0.032 mm, well inside the 0.1 mm guide clearance.</figcaption></figure>
+          <figure class="figure"><img src="../assets/img/trestle/m1-cad-section.jpg" alt="M1 section view of the CAD model" loading="lazy"><figcaption><b>M1 · section of the model</b> showing the guides, the bearing housings and the internal stiffeners.</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="panel">
+        <h3>Standards</h3>
+        <div class="std">
+          <div><b>NCh 427/1 · AISC 360-16</b>ASD, Ch. B, J and L</div>
+          <div><b>NCh 1537 · NCh 3171</b>Loads and combinations</div>
+          <div><b>ASME V&amp;V 10</b>FE model verification</div>
+          <div><b>IBC 2021 T. 1604.3</b>Deflection limit L/180</div>
+          <div><b>ASTM A36 · A53 · A108</b>Materials</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Scope notes</h3>
+        <div class="std">
+          <div>Welds (AWS D1.1) and seismic analysis (NCh 2369) excluded by client instruction.</div>
+          <div>Accidental horizontal push checked by hand, not in the FE models.</div>
+        </div>
+      </div>
+      <a class="cta-btn" href="../assets/docs/Trestle_Structural_FEA_Summary.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Structural summary (PDF)</a>
+    </aside>
+  </section>
+  </div>
+
+  <div class="tab-panel" id="tab-drive">
+  <div class="diagram" style="margin-top:30px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" role="img" aria-label="Drivetrain power path: drill, worm gearbox, chain loop and two ball screws">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6bc8"/></marker></defs>
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="30" y="42" fill="#2f6bc8" font-family="JetBrains Mono, Consolas, monospace" font-size="13" letter-spacing="4">POWER PATH · ONE TRESTLE</text>
+<!-- input and gearbox -->
+<rect x="250" y="62" width="200" height="100" rx="12" fill="#f5f7fa" stroke="#cfd7e2" stroke-width="1.5"/><text x="350" y="98" text-anchor="middle" fill="#0f1a2b" font-size="21" font-weight="700">Cordless drill</text><text x="350" y="122" text-anchor="middle" fill="#4a586c" font-size="16" font-weight="400">hex socket input</text><text x="350" y="146" text-anchor="middle" fill="#2f6bc8" font-size="15" font-weight="600">clutch ≤ 3 N·m</text>
+<line x1="452" y1="112" x2="496" y2="112" stroke="#2f6bc8" stroke-width="2.5" marker-end="url(#ar)"/>
+<rect x="500" y="52" width="200" height="140" rx="12" fill="#eef4fd" stroke="#2f6bc8" stroke-width="1.5"/><text x="600" y="86" text-anchor="middle" fill="#0f1a2b" font-size="21" font-weight="700">Worm gearbox</text><text x="600" y="110" text-anchor="middle" fill="#4a586c" font-size="16" font-weight="400">NRV-P 063 · i = 100</text><text x="600" y="132" text-anchor="middle" fill="#4a586c" font-size="16" font-weight="400">output 28 rpm</text>
+<rect x="512" y="146" width="176" height="28" rx="6" fill="#2f6bc8"/><text x="600" y="166" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">self-locking · holds load</text>
+<!-- chain panel -->
+<rect x="40" y="222" width="1120" height="232" rx="16" fill="#fafbfc" stroke="#cfd7e2" stroke-dasharray="6 6"/>
+<text x="62" y="248" fill="#6b788a" font-family="JetBrains Mono, Consolas, monospace" font-size="11" letter-spacing="2">CHAIN LOOP · PLAN VIEW</text>
+<text x="1138" y="248" text-anchor="end" fill="#4a586c" font-size="15">ratio 25/19 = 1.316</text>
+<path d="M153.9 278.1 A62 62 0 1 0 150.0 402.0 L1050.0 402.0 A62 62 0 1 0 1046.1 278.1 L697.5 300.1 A40 40 0 0 0 670.8 312.6 L635.0 350.8 A48 48 0 0 1 565.0 350.8 L529.2 312.6 A40 40 0 0 0 502.5 300.1 L153.9 278.1 Z" fill="none" stroke="#8d969f" stroke-width="10" stroke-linejoin="round"/>
+<path d="M153.9 278.1 A62 62 0 1 0 150.0 402.0 L1050.0 402.0 A62 62 0 1 0 1046.1 278.1 L697.5 300.1 A40 40 0 0 0 670.8 312.6 L635.0 350.8 A48 48 0 0 1 565.0 350.8 L529.2 312.6 A40 40 0 0 0 502.5 300.1 L153.9 278.1 Z" fill="none" stroke="#c3c9d0" stroke-width="4" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<polygon points="206.8,335.4 217.9,337.3 217.9,342.7 206.8,344.6 206.2,349.7 216.5,354.2 215.1,359.5 203.9,358.6 202.0,363.4 210.9,370.3 208.2,375.1 197.6,371.4 194.6,375.6 201.4,384.5 197.7,388.5 188.3,382.2 184.3,385.5 188.7,395.9 184.1,398.8 176.6,390.4 171.9,392.6 173.6,403.8 168.4,405.5 163.2,395.5 158.1,396.4 157.0,407.6 151.5,408.0 149.0,397.0 143.9,396.7 140.0,407.3 134.6,406.2 134.9,395.0 130.0,393.4 123.5,402.6 118.6,400.3 121.7,389.5 117.3,386.7 108.8,394.1 104.6,390.6 110.3,380.9 106.7,377.1 96.6,382.1 93.4,377.7 101.3,369.7 98.9,365.2 87.8,367.6 85.8,362.5 95.5,356.7 94.2,351.7 82.9,351.2 82.2,345.8 93.1,342.6 93.1,337.4 82.2,334.2 82.9,328.8 94.2,328.3 95.5,323.3 85.8,317.5 87.8,312.4 98.9,314.8 101.3,310.3 93.4,302.3 96.6,297.9 106.7,302.9 110.3,299.1 104.6,289.4 108.8,285.9 117.3,293.3 121.7,290.5 118.6,279.7 123.5,277.4 130.0,286.6 134.9,285.0 134.6,273.8 140.0,272.7 143.9,283.3 149.0,283.0 151.5,272.0 157.0,272.4 158.1,283.6 163.2,284.5 168.4,274.5 173.6,276.2 171.9,287.4 176.6,289.6 184.1,281.2 188.7,284.1 184.3,294.5 188.3,297.8 197.7,291.5 201.4,295.5 194.6,304.4 197.6,308.6 208.2,304.9 210.9,309.7 202.0,316.6 203.9,321.4 215.1,320.5 216.5,325.8 206.2,330.3" fill="#23272d"/><circle cx="150" cy="340" r="38.4" fill="none" stroke="#4a5058" stroke-width="1.5"/><circle cx="150" cy="340" r="13.6" fill="#cfd5dc"/><text x="150" y="371" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">Z25</text><polygon points="1106.8,335.4 1117.9,337.3 1117.9,342.7 1106.8,344.6 1106.2,349.7 1116.5,354.2 1115.1,359.5 1103.9,358.6 1102.0,363.4 1110.9,370.3 1108.2,375.1 1097.6,371.4 1094.6,375.6 1101.4,384.5 1097.7,388.5 1088.3,382.2 1084.3,385.5 1088.7,395.9 1084.1,398.8 1076.6,390.4 1071.9,392.6 1073.6,403.8 1068.4,405.5 1063.2,395.5 1058.1,396.4 1057.0,407.6 1051.5,408.0 1049.0,397.0 1043.9,396.7 1040.0,407.3 1034.6,406.2 1034.9,395.0 1030.0,393.4 1023.5,402.6 1018.6,400.3 1021.7,389.5 1017.3,386.7 1008.8,394.1 1004.6,390.6 1010.3,380.9 1006.7,377.1 996.6,382.1 993.4,377.7 1001.3,369.7 998.9,365.2 987.8,367.6 985.8,362.5 995.5,356.7 994.2,351.7 982.9,351.2 982.2,345.8 993.1,342.6 993.1,337.4 982.2,334.2 982.9,328.8 994.2,328.3 995.5,323.3 985.8,317.5 987.8,312.4 998.9,314.8 1001.3,310.3 993.4,302.3 996.6,297.9 1006.7,302.9 1010.3,299.1 1004.6,289.4 1008.8,285.9 1017.3,293.3 1021.7,290.5 1018.6,279.7 1023.5,277.4 1030.0,286.6 1034.9,285.0 1034.6,273.8 1040.0,272.7 1043.9,283.3 1049.0,283.0 1051.5,272.0 1057.0,272.4 1058.1,283.6 1063.2,284.5 1068.4,274.5 1073.6,276.2 1071.9,287.4 1076.6,289.6 1084.1,281.2 1088.7,284.1 1084.3,294.5 1088.3,297.8 1097.7,291.5 1101.4,295.5 1094.6,304.4 1097.6,308.6 1108.2,304.9 1110.9,309.7 1102.0,316.6 1103.9,321.4 1115.1,320.5 1116.5,325.8 1106.2,330.3" fill="#23272d"/><circle cx="1050" cy="340" r="38.4" fill="none" stroke="#4a5058" stroke-width="1.5"/><circle cx="1050" cy="340" r="13.6" fill="#cfd5dc"/><text x="1050" y="371" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">Z25</text>
+<circle cx="500" cy="340" r="40" fill="#c9cfd6" stroke="#9aa3ad" stroke-width="2"/><circle cx="500" cy="340" r="22.0" fill="none" stroke="#a9b1ba" stroke-width="2"/><circle cx="500" cy="340" r="8.0" fill="#8e979f"/><circle cx="700" cy="340" r="40" fill="#c9cfd6" stroke="#9aa3ad" stroke-width="2"/><circle cx="700" cy="340" r="22.0" fill="none" stroke="#a9b1ba" stroke-width="2"/><circle cx="700" cy="340" r="8.0" fill="#8e979f"/>
+<polygon points="642.8,313.5 653.9,315.1 653.9,320.9 642.8,322.5 641.9,327.6 651.9,332.8 650.1,338.2 639.0,336.2 636.5,340.7 644.3,348.9 640.8,353.4 631.0,347.8 627.2,351.3 631.9,361.6 627.1,364.7 619.6,356.3 614.9,358.3 616.0,369.6 610.5,371.0 606.1,360.6 601.0,361.0 598.4,372.0 592.7,371.5 591.9,360.2 587.0,359.0 581.0,368.5 575.7,366.2 578.7,355.3 574.4,352.5 565.6,359.6 561.4,355.7 567.7,346.4 564.6,342.3 553.9,346.2 551.2,341.2 560.2,334.4 558.6,329.5 547.3,329.7 546.3,324.1 557.1,320.6 557.1,315.4 546.3,311.9 547.3,306.3 558.6,306.5 560.2,301.6 551.2,294.8 553.9,289.8 564.6,293.7 567.7,289.6 561.4,280.3 565.6,276.4 574.4,283.5 578.7,280.7 575.7,269.8 581.0,267.5 587.0,277.0 591.9,275.8 592.7,264.5 598.4,264.0 601.0,275.0 606.1,275.4 610.5,265.0 616.0,266.4 614.9,277.7 619.6,279.7 627.1,271.3 631.9,274.4 627.2,284.7 631.0,288.2 640.8,282.6 644.3,287.1 636.5,295.3 639.0,299.8 650.1,297.8 651.9,303.2 641.9,308.4" fill="#23272d"/><circle cx="600" cy="318" r="29.8" fill="none" stroke="#4a5058" stroke-width="1.5"/><circle cx="600" cy="318" r="10.6" fill="#cfd5dc"/><text x="600" y="344" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Z19</text>
+<line x1="600" y1="194" x2="600" y2="258" stroke="#2f6bc8" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="600" y="436" text-anchor="middle" fill="#4a586c" font-size="16" font-weight="400">2 × UHMW tensioners · duplex roller chain 12B-2 · 148 links</text>
+
+<!-- screws and frame -->
+<line x1="150" y1="456" x2="150" y2="482" stroke="#2f6bc8" stroke-width="2.5" marker-end="url(#ar)"/>
+<line x1="1050" y1="456" x2="1050" y2="482" stroke="#2f6bc8" stroke-width="2.5" marker-end="url(#ar)"/>
+<rect x="40" y="486" width="300" height="96" rx="12" fill="#f5f7fa" stroke="#cfd7e2" stroke-width="1.5"/><text x="190" y="516" text-anchor="middle" fill="#0f1a2b" font-size="20" font-weight="700">Ball screw A</text><text x="190" y="540" text-anchor="middle" fill="#4a586c" font-size="15.5" font-weight="400">DFU 4010-4 · Ø40 × 10 mm lead</text><text x="190" y="564" text-anchor="middle" fill="#2f6bc8" font-size="15" font-weight="600">nut bolted to fixed base · Fa = 8.75 kN</text>
+<rect x="860" y="486" width="300" height="96" rx="12" fill="#f5f7fa" stroke="#cfd7e2" stroke-width="1.5"/><text x="1010" y="516" text-anchor="middle" fill="#0f1a2b" font-size="20" font-weight="700">Ball screw B</text><text x="1010" y="540" text-anchor="middle" fill="#4a586c" font-size="15.5" font-weight="400">DFU 4010-4 · Ø40 × 10 mm lead</text><text x="1010" y="564" text-anchor="middle" fill="#2f6bc8" font-size="15" font-weight="600">nut bolted to fixed base · Fa = 8.75 kN</text>
+<rect x="420" y="496" width="360" height="76" rx="12" fill="#eef4fd" stroke="#2f6bc8" stroke-width="1.5"/><text x="600" y="528" text-anchor="middle" fill="#2f6bc8" font-size="20" font-weight="700">Moving frame lifts 1,500 kg</text><text x="600" y="552" text-anchor="middle" fill="#4a586c" font-size="15.5" font-weight="400">screws 21.3 rpm · 213 mm/min</text>
+</svg>
+</div>
+
+  <div class="kpis" style="margin-top:18px">
+    <div class="kpi"><b>8.75 kN</b><span>Design axial load per ball screw</span></div>
+    <div class="kpi"><b>41.5 %</b><span>Highest utilisation in the power train</span></div>
+    <div class="kpi"><b>2.45</b><span>Fatigue safety factor, central shaft</span></div>
+    <div class="kpi"><b>40+</b><span>Individual checks, all satisfied</span></div>
+  </div>
+
+  
+  <section class="case">
+    <div class="case-main">
+      <div class="case-block">
+        <p class="eyebrow">The equipment</p>
+        <h2>One input, two screws, no brake</h2>
+        <p>Each trestle has two ball screws turned at the same time from a single input. A cordless drill drives a self-locking worm gearbox (i = 100); its output shaft turns a central sprocket, and one horizontal duplex roller-chain loop transfers the motion to a sprocket on each screw. The screw nuts are bolted to the fixed base, so turning the screws raises the moving frame that carries the whole drivetrain.</p>
+        <p>The ball screws cannot hold the load by themselves (helix angle 4.55°, rolling friction ≈ 0.005), so the load is held in position only by the static irreversibility of the worm gearbox. That made the gearbox selection a safety-critical check rather than a torque check.</p>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Design loads</p>
+        <h2>From 1,500 kg to load per component</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>Item</th><th class="num">Value</th><th>Basis</th></tr>
+          <tr><td>Nominal load per screw, W<sub>n</sub></td><td class="num">750 kg</td><td>1,500 kg shared by 2 screws</td></tr>
+          <tr><td>Moving assembly per screw, W<sub>m</sub></td><td class="num">74.2 kg</td><td>Mass take-off of drivetrain + frame, +8 % minor parts</td></tr>
+          <tr><td>Transverse imbalance factor, ψ<sub>T</sub></td><td class="num">1.09</td><td>50 mm load eccentricity over 1,100 mm screw span</td></tr>
+          <tr><td>Axial load, single-screw parts, F<sub>a</sub></td><td class="num">8.75 kN</td><td>(W<sub>n</sub>·ψ<sub>T</sub> + W<sub>m</sub>)·g</td></tr>
+          <tr><td>Axial load, shared drivetrain parts, F<sub>trans</sub></td><td class="num">8.09 kN</td><td>(W<sub>n</sub> + W<sub>m</sub>)·g</td></tr>
+        </table></div>
+        <p style="margin-top:12px">The imbalance factor is applied only to parts that belong to one screw line. The chain, central sprocket, shaft and gearbox carry the sum of both screw torques, which does not change when the load shifts sideways, so applying ψ<sub>T</sub> to them would count it twice.</p>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Results</p>
+        <h2>Utilisation of the main checks</h2>
+        <p style="margin-bottom:16px">Design demand divided by allowable value. Allowable stresses follow AISC 360 ASD (σ<sub>adm</sub> = 0.6 F<sub>y</sub>) as adopted by NCh 427/1; catalogue parts are checked against the manufacturer's ratings.</p>
+        <div class="panel">
+          <div class="bars">
+            <div class="bar-row top"><div class="bar-label">Nut-flange UHMW spacer (interface)<small>contact pressure at 10 N·m bolt preload</small></div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-val">50.0 %</div></div>
+            <div class="bar-row top"><div class="bar-label">Duplex chain 12B-2<small>joint pressure with reverse bending</small></div><div class="bar-track"><div class="bar-fill" style="width:41.5%"></div></div><div class="bar-val">41.5 %</div></div>
+            <div class="bar-row top"><div class="bar-label">Central shaft Ø25 (AISI 52100)<small>fatigue, modified Goodman · n_f = 2.45</small></div><div class="bar-track"><div class="bar-fill" style="width:40.8%"></div></div><div class="bar-val">40.8 %</div></div>
+            <div class="bar-row"><div class="bar-label">Worm gearbox NRV-P 063<small>nominal output torque</small></div><div class="bar-track"><div class="bar-fill" style="width:34.5%"></div></div><div class="bar-val">34.5 %</div></div>
+            <div class="bar-row"><div class="bar-label">Worm gearbox NRV-P 063<small>input power</small></div><div class="bar-track"><div class="bar-fill" style="width:32.8%"></div></div><div class="bar-val">32.8 %</div></div>
+            <div class="bar-row"><div class="bar-label">Screw journal Ø30<small>rotating-bending fatigue · n_f = 3.10</small></div><div class="bar-track"><div class="bar-fill" style="width:32.2%"></div></div><div class="bar-val">32.2 %</div></div>
+            <div class="bar-row"><div class="bar-label">Duplex chain 12B-2<small>joint pressure</small></div><div class="bar-track"><div class="bar-fill" style="width:31.9%"></div></div><div class="bar-val">31.9 %</div></div>
+            <div class="bar-row"><div class="bar-label">Bearing R1 · FAG 6006<small>static capacity · s₀ = 3.42</small></div><div class="bar-track"><div class="bar-fill" style="width:29.2%"></div></div><div class="bar-val">29.2 %</div></div>
+            <div class="bar-row"><div class="bar-label">Key, central sprocket Z19<small>bearing pressure</small></div><div class="bar-track"><div class="bar-fill" style="width:22.7%"></div></div><div class="bar-val">22.7 %</div></div>
+            <div class="bar-row"><div class="bar-label">Worm gearbox NRV-P 063<small>radial load on output shaft</small></div><div class="bar-track"><div class="bar-fill" style="width:22.0%"></div></div><div class="bar-val">22.0 %</div></div>
+            <div class="bar-row"><div class="bar-label">Bearing R3 · FAG 30206<small>static capacity · s₀ = 5.97</small></div><div class="bar-track"><div class="bar-fill" style="width:16.7%"></div></div><div class="bar-val">16.7 %</div></div>
+            <div class="bar-row"><div class="bar-label">Duplex chain 12B-2<small>breaking load · FS = 69</small></div><div class="bar-track"><div class="bar-fill" style="width:14.4%"></div></div><div class="bar-val">14.4 %</div></div>
+            <div class="bar-row"><div class="bar-label">Ball screw DFU 4010-4<small>static capacity · s₀ = 10.7</small></div><div class="bar-track"><div class="bar-fill" style="width:9.4%"></div></div><div class="bar-val">9.4 %</div></div>
+            <div class="bar-row"><div class="bar-label">Ball screw DFU 4010-4<small>Euler buckling</small></div><div class="bar-track"><div class="bar-fill" style="width:1.1%"></div></div><div class="bar-val">1.1 %</div></div>
+            <div class="bar-axis"><div></div><div><span>0 %</span><span>50 %</span><span>100 % = allowable</span></div><div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Findings</p>
+        <h2>What drove the design</h2>
+        <ul>
+          <li><b>Governing check:</b> chain joint pressure including the reverse-bending penalty from the tensioners, at 41.5 %. A simplex chain would reach 83 %, so the duplex 12B-2 chain is required.</li>
+          <li><b>Shaft fatigue:</b> the central shaft reaches n<sub>f</sub> = 2.45 (modified Goodman), but only with a disc-cutter keyway and a ground finish; without them it drops to 1.69. Both became drawing requirements.</li>
+          <li><b>Load holding:</b> worm gearbox static efficiency η<sub>s</sub> = 0.24 &lt; 0.50, so it is self-locking. Drill input torque is limited to 3 N·m with an adjustable clutch to protect the worm, since it is the only holding device.</li>
+          <li><b>Chain geometry:</b> the central sprocket needs at least 6 teeth in mesh. The original layout could not reach it with any reasonable chain length; moving the tensioners to a = 120 mm with 148 links gives 6.51 teeth.</li>
+          <li><b>Tightest margin:</b> bearing R1 (FAG 6006) at s<sub>0</sub> = 3.42 against the ISO 76 minimum of 3.0, caused by the overhung screw sprocket. Moving the sprocket between the bearings would roughly halve the load.</li>
+          <li><b>Interface to the structure:</b> 8.75 kN per screw into eight M8 bolts on a 19 mm plate; bolt torque limited to 10 N·m by the UHMW-PE spacer under the nut flange, which then sits at 50 % of its allowable pressure.</li>
+        </ul>
+      </div>
+
+      <div class="case-block">
+        <p class="eyebrow">Scope</p>
+        <h2>What the report covers</h2>
+        <p>Ball screw (static capacity, rating life, buckling, critical speed), roller chain (breaking load, joint pressure, reverse bending, loop geometry), sprockets, worm gearbox (torque, radial load, input power, irreversibility), machined shafts with static and fatigue checks, keys, bearings, chain tensioners and the bolted interface to the structure. The frames, telescopic guide and stability are covered in the structural report (Structure tab); welds and seismic analysis were outside both scopes.</p>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="panel">
+        <h3>Standards</h3>
+        <div class="std">
+          <div><b>NCh 427/1</b>Steel design, adopts AISC 360 (ASD)</div>
+          <div><b>ISO 606 / DIN 8187</b>Roller chains</div>
+          <div><b>DIN 69051 · ISO 3408-5</b>Ball screws, load ratings</div>
+          <div><b>ISO 281 · ISO 76</b>Bearing life and static rating</div>
+          <div><b>DIN 6885-1</b>Parallel keys</div>
+          <div><b>DIN 743</b>Shaft load capacity</div>
+          <div><b>NCh 1537 · NCh 3171</b>Loads and combinations</div>
+          <div><b>DS 594</b>Guarding of moving parts (Chile)</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Main components</h3>
+        <div class="std">
+          <div><b>Ball screw</b>DFU 4010-4, Ø40 × 10</div>
+          <div><b>Gearbox</b>NRV-P 063, i = 100</div>
+          <div><b>Chain</b>12B-2 duplex, Z19 / Z25</div>
+          <div><b>Bearings</b>2 × FAG 6006 + FAG 30206</div>
+          <div><b>Shaft</b>Ø25, AISI 52100 annealed</div>
+        </div>
+      </div>
+      <a class="cta-btn" href="../assets/docs/Trestle_Drivetrain_Calc_Summary.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Drivetrain summary (PDF)</a>
+    </aside>
+  </section>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="../assets/js/site.js"></script>
+<script src="../viewer/libs/three.min.js"></script>
+<script src="../viewer/libs/GLTFLoader.js"></script>
+<script src="../viewer/libs/OrbitControls.js"></script>
+<script src="../assets/js/part-viewer.js"></script>
+</body>
+</html>

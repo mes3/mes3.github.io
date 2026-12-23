@@ -1,0 +1,626 @@
+[
+  {
+    "id": 1,
+    "nombre_cuerpo": "Banda_sin_artesa_1",
+    "nombre": "Kit de empalme",
+    "categoria": "Correa transportadora",
+    "descripcion_corta": "Kits de empalme a medida para correas de tela y de cables de acero.",
+    "boton_corte": true,
+    "subtipos": [
+      {
+        "titulo": "Para correas de tela",
+        "descripcion": "Los botones de abajo muestran el detalle de vista en corte de una correa de tela típica y el detalle de las partes del kit de empalme",
+        "items": [
+          {
+            "texto": "Caucho cubierta",
+            "cuerpos_resaltar": [
+              "Capas_caucho_tela_1",
+              "Capas_caucho_tela_2"
+            ],
+            "texto_en": "Cover rubber"
+          },
+          {
+            "texto": "Caucho cojín o goma intermedia",
+            "cuerpos_resaltar": [
+              "Capas_union_intermedia_tela"
+            ],
+            "texto_en": "Cushion rubber or intermediate rubber"
+          },
+          {
+            "texto": "Tela engomada EP 160*",
+            "cuerpos_resaltar": [
+              "Capas_union_tela_1",
+              "Capas_union_tela_2",
+              "Capas_union_tela_3",
+              "Capas_textil_tela_1",
+              "Capas_textil_tela_2"
+            ],
+            "texto_en": "Rubberized fabric EP 160*"
+          },
+          {
+            "texto": "Solución para vulcanizar en caliente",
+            "cuerpos_resaltar": [],
+            "texto_en": "Hot vulcanizing solution"
+          },
+          {
+            "texto": "Papel siliconado",
+            "cuerpos_resaltar": [],
+            "texto_en": "Siliconized paper"
+          },
+          {
+            "texto": "Tela desmoldante o mantilla",
+            "cuerpos_resaltar": [],
+            "texto_en": "Release fabric or blanket"
+          },
+          {
+            "texto": "Caucho rojo para marcar",
+            "cuerpos_resaltar": [],
+            "texto_en": "Red marking rubber"
+          }
+        ],
+        "vista_corte": [
+          "Corte_caucho_tela_1",
+          "Corte_caucho_tela_2",
+          "Corte_union_tela",
+          "Corte_textil_tela"
+        ],
+        "vista_capas": [
+          "Capas_caucho_tela_1",
+          "Capas_caucho_tela_2",
+          "Capas_union_tela_1",
+          "Capas_union_tela_2",
+          "Capas_union_tela_3",
+          "Capas_union_intermedia_tela",
+          "Capas_textil_tela_1",
+          "Capas_textil_tela_2"
+        ],
+        "titulo_en": "For fabric belts",
+        "descripcion_en": "The buttons below show the cutaway view detail of a typical fabric belt and the detail of the splicing kit parts"
+      },
+      {
+        "titulo": "Para correas de cables de acero",
+        "descripcion": "Los botones de abajo muestran el detalle de vista en corte de una correa de cables de acero típica y el detalle de las partes del kit de empalme",
+        "items": [
+          {
+            "texto": "Caucho cubierta",
+            "cuerpos_resaltar": [
+              "Capas_caucho_cable"
+            ],
+            "texto_en": "Cover rubber"
+          },
+          {
+            "texto": "Caucho cojín o goma intermedia",
+            "cuerpos_resaltar": [
+              "Capas_union_intermedia_cable"
+            ],
+            "texto_en": "Cushion rubber or intermediate rubber"
+          },
+          {
+            "texto": "Tallarín o entrecables",
+            "cuerpos_resaltar": [
+              "Capas_edge_cable",
+              "Capas_inner_cable"
+            ],
+            "texto_en": "Core rubber or between-cords filler"
+          },
+          {
+            "texto": "Tela engomada EP 160 o braker*",
+            "cuerpos_resaltar": [],
+            "texto_en": "Rubberized fabric EP 160 or breaker*"
+          },
+          {
+            "texto": "Solución para vulcanizar en caliente",
+            "cuerpos_resaltar": [],
+            "texto_en": "Hot vulcanizing solution"
+          },
+          {
+            "texto": "Papel siliconado",
+            "cuerpos_resaltar": [],
+            "texto_en": "Siliconized paper"
+          },
+          {
+            "texto": "Tela desmoldante o mantilla",
+            "cuerpos_resaltar": [],
+            "texto_en": "Release fabric or blanket"
+          },
+          {
+            "texto": "Caucho rojo para marcar",
+            "cuerpos_resaltar": [],
+            "texto_en": "Red marking rubber"
+          }
+        ],
+        "vista_corte": [
+          "Corte_caucho_cable",
+          "Corte_piola_cable"
+        ],
+        "vista_capas": [
+          "Capas_caucho_cable",
+          "Capas_bounding_cable",
+          "Capas_edge_cable",
+          "Capas_inner_cable",
+          "Capas_union_intermedia_cable",
+          "Capas_piola_cable"
+        ],
+        "titulo_en": "For steel cord belts",
+        "descripcion_en": "The buttons below show the cutaway view detail of a typical steel cord belt and the detail of the splicing kit parts"
+      }
+    ],
+    "foto": "",
+    "posicion_3d": {
+      "x": -0.504,
+      "y": -0.226,
+      "z": 1.344
+    },
+    "nota": "*En caso de ser requerido. Se utilza para reforzar la correa en las zonas de mayor impacto, como en las zonas donde cae la carga",
+    "imagen_panel": "",
+    "nombre_en": "Splicing kit",
+    "categoria_en": "Conveyor belt",
+    "descripcion_corta_en": "Custom splicing kits for fabric and steel cord belts.",
+    "nota_en": "*When required. Used to reinforce the belt in areas of greater impact, such as where the load falls"
+  },
+  {
+    "id": 2,
+    "nombre_cuerpo": "Banda_sin_artesa_2",
+    "nombre": "Kit de reparación",
+    "categoria": "Correa transportadora",
+    "descripcion_corta": "Kits de reparación para correas de tela y de cables de acero, con parches de caucho vulcanizados en frío.",
+    "nota": "*Para daños superficiales\n**Para daños profundos\n***En caso de ser requerido. Se utilza para aumentar el espesor de la correa en las zonas de mayor desgaste, como las zonas laterales donde se ubican las guarderas",
+    "items": [
+      {
+        "texto": "Cubierta dura",
+        "texto_en": "Hard cover"
+      },
+      {
+        "texto": "Parche de cinta sin tela*",
+        "texto_en": "Tape patch without fabric*"
+      },
+      {
+        "texto": "Parche de cinta con tela**",
+        "texto_en": "Tape patch with fabric**"
+      },
+      {
+        "texto": "Solución para vulcanizar en frío",
+        "texto_en": "Cold vulcanizing solution"
+      },
+      {
+        "texto": "Parche de relleno***",
+        "texto_en": "Filler patch***"
+      }
+    ],
+    "foto": "",
+    "posicion_3d": {
+      "x": -0.425,
+      "y": -0.226,
+      "z": 2.624
+    },
+    "imagen_panel": "",
+    "nombre_en": "Repair kit",
+    "categoria_en": "Conveyor belt",
+    "descripcion_corta_en": "Repair kits for fabric and steel cord belts, with cold-vulcanized rubber patches.",
+    "nota_en": "*For surface damage\n**For deep damage\n***When required. Used to increase the belt thickness in areas of greater wear, such as the side areas where the skirt clamps are located"
+  },
+  {
+    "id": 3,
+    "nombre_cuerpo": "Polea_rec_07_2",
+    "nombre": "Revestimiento de poleas",
+    "categoria": "Cinta transportadora",
+    "descripcion_corta": "Soluciones de revestimiento de poleas según la condición de operación de cada equipo.",
+    "posicion_3d": {
+      "x": -0.332,
+      "y": -0.266,
+      "z": 2.898
+    },
+    "boton_polea": true,
+    "poleas_todas": [
+      "Polea_rec_01_1",
+      "Polea_rec_01_2",
+      "Polea_rec_02_1",
+      "Polea_rec_02_2",
+      "Polea_rec_03",
+      "Polea_rec_04_1",
+      "Polea_rec_04_2",
+      "Polea_rec_05_1",
+      "Polea_rec_05_2",
+      "Polea_rec_06_1",
+      "Polea_rec_06_2",
+      "Polea_rec_07_1",
+      "Polea_rec_07_2"
+    ],
+    "poleas_defecto": [
+      "Polea_rec_07_1",
+      "Polea_rec_07_2"
+    ],
+    "subtipos": [
+      {
+        "titulo": "Para poleas motrices",
+        "descripcion": "Los botones de más abajo muestran los diferentes revestimientos disponibles para poleas conductoras",
+        "items_polea": [
+          {
+            "texto": "Revestimiento caucho cerámico — tipo 1",
+            "cuerpos": [
+              "Polea_rec_04_1",
+              "Polea_rec_04_2"
+            ],
+            "texto_en": "Ceramic rubber lagging — type 1"
+          },
+          {
+            "texto": "Revestimiento caucho cerámico — tipo 2",
+            "cuerpos": [
+              "Polea_rec_06_1",
+              "Polea_rec_06_2"
+            ],
+            "texto_en": "Ceramic rubber lagging — type 2"
+          },
+          {
+            "texto": "Revestimiento cerámico",
+            "cuerpos": [
+              "Polea_rec_07_1",
+              "Polea_rec_07_2"
+            ],
+            "texto_en": "Ceramic lagging"
+          }
+        ],
+        "titulo_en": "For drive pulleys",
+        "descripcion_en": "The buttons below show the different laggings available for drive pulleys"
+      },
+      {
+        "titulo": "Para poleas conductoras y deflectoras",
+        "descripcion": "Los botones de más abajo muestran los diferentes revestimientos disponibles para poleas conducidas",
+        "items_polea": [
+          {
+            "texto": "Revestimiento caucho acanalada ranura pequeña",
+            "cuerpos": [
+              "Polea_rec_01_1",
+              "Polea_rec_01_2"
+            ],
+            "texto_en": "Grooved rubber lagging small groove"
+          },
+          {
+            "texto": "Revestimiento caucho acanalada ranura grande",
+            "cuerpos": [
+              "Polea_rec_02_1",
+              "Polea_rec_02_2"
+            ],
+            "texto_en": "Grooved rubber lagging large groove"
+          },
+          {
+            "texto": "Revestimiento caucho liso",
+            "cuerpos": [
+              "Polea_rec_03"
+            ],
+            "texto_en": "Smooth rubber lagging"
+          }
+        ],
+        "titulo_en": "For driven and bend pulleys",
+        "descripcion_en": "The buttons below show the different laggings available for driven pulleys"
+      },
+      {
+        "titulo": "Selección de revestimiento",
+        "descripcion": "Seleccion_revestimiento",
+        "tipo_especial": "info_revestimiento",
+        "titulo_en": "Lagging selection",
+        "descripcion_en": "Seleccion_revestimiento"
+      }
+    ],
+    "cuerpos_extra": [
+      "Polea_rec_00_2"
+    ],
+    "nombre_en": "Pulley lagging",
+    "categoria_en": "Conveyor belt",
+    "descripcion_corta_en": "Pulley lagging solutions matched to each piece of equipment's operating conditions."
+  },
+  {
+    "id": 4,
+    "nombre_cuerpo": "Recubrimiento_buzon",
+    "nombre": "Tipos de recubrimientos",
+    "categoria": "BUZÓN O CHUTE DE TRASPASO",
+    "descripcion_corta": "Recubrimientos resistentes al desgaste, adaptados a las solicitaciones de cada equipo y a las condiciones de operación.",
+    "posicion_3d": {
+      "x": -0.778,
+      "y": 0.044,
+      "z": -1.409
+    },
+    "items": [
+      {
+        "texto": "Caucho bromo butilo",
+        "texto_en": "Bromobutyl rubber"
+      },
+      {
+        "texto": "Caucho natural",
+        "texto_en": "Natural rubber"
+      },
+      {
+        "texto": "Caucho de nitrilo butadieno",
+        "texto_en": "Nitrile butadiene rubber"
+      },
+      {
+        "texto": "Caucho de neopreno",
+        "texto_en": "Neoprene rubber"
+      }
+    ],
+    "cuerpos_extra": [],
+    "titulo_items": "Tipos de recubrimientos",
+    "imagen_panel": "",
+    "nombre_en": "Types of linings",
+    "categoria_en": "TRANSFER CHUTE",
+    "descripcion_corta_en": "Wear-resistant linings, adapted to each piece of equipment's demands and operating conditions.",
+    "titulo_items_en": "Types of linings"
+  },
+  {
+    "id": 5,
+    "nombre_cuerpo": "Faldon_2",
+    "nombre": "Faldones",
+    "categoria": "BUZÓN O CHUTE DE TRASPASO",
+    "descripcion_corta": "Faldones a medida: componentes clave para evitar derrames de material en la zona de carga y contener la emisión de polvo.",
+    "posicion_3d": {
+      "x": -0.494,
+      "y": -0.196,
+      "z": -1.171
+    },
+    "nombre_en": "Skirtboards",
+    "categoria_en": "TRANSFER CHUTE",
+    "descripcion_corta_en": "Custom skirtboards: key components to prevent material spillage in the loading zone and contain dust emission."
+  },
+  {
+    "id": 6,
+    "nombre_cuerpo": "Guardera_3",
+    "nombre": "Guarderas",
+    "categoria": "BUZÓN O CHUTE DE TRASPASO",
+    "descripcion_corta": "Guarderas de diferentes durezas: evitan que los finos y el polvo escapen por los laterales de la correa.",
+    "posicion_3d": {
+      "x": -0.344,
+      "y": -0.211,
+      "z": -1.458
+    },
+    "items": [
+      {
+        "texto": "Guardera estándar",
+        "texto_en": "Standard skirt clamp"
+      },
+      {
+        "texto": "Guardera tricapa",
+        "texto_en": "Three-layer skirt clamp"
+      },
+      {
+        "texto": "Guardera lateral",
+        "texto_en": "Side skirt clamp"
+      }
+    ],
+    "titulo_items": "Tipos de guarderas",
+    "imagen_panel": "",
+    "nombre_en": "Skirt clamps",
+    "categoria_en": "TRANSFER CHUTE",
+    "descripcion_corta_en": "Skirt clamps in different hardnesses: they keep fines and dust from escaping along the sides of the belt.",
+    "titulo_items_en": "Types of skirt clamps"
+  },
+  {
+    "id": 7,
+    "nombre_cuerpo": "estructura_soporte_prensa",
+    "nombre": "Prensas vulcanizadoras",
+    "categoria": "Maquinaria",
+    "descripcion_corta": "Servicios de empalme por vulcanización en caliente con soluciones seccionales. Es decir, dependiendo del ancho de la banda y del largo del empalme, se elige la prensa vulcanizadora que mejor se ajuste a las necesidades de cada cliente",
+    "posicion_3d": {
+      "x": -1.796,
+      "y": -0.088,
+      "z": 2.098
+    },
+    "cuerpos_extra": [
+      "Estructura_prensa_1",
+      "Estructura_prensa_3",
+      "Estructura_prensa_5",
+      "Estructura_prensa_7",
+      "Estructura_prensa_9",
+      "plancha_gruesa_03",
+      "plancha_gruesa_02",
+      "plancha_gruesa_04",
+      "plancha_gruesa_01_2",
+      "plancha_gruesa_01_3",
+      "plancha_gruesa_03_1",
+      "plancha_gruesa_02_1",
+      "plancha_gruesa_04_1",
+      "plancha_gruesa_01_4",
+      "plancha_gruesa_01_5",
+      "guatero",
+      "plancha_presion",
+      "Estructura_prensa",
+      "Estructura_prensa_2",
+      "Estructura_prensa_4",
+      "Estructura_prensa_6",
+      "Estructura_prensa_8",
+      "Seguro_prensa",
+      "Seguro_prensa_1",
+      "Pasador_prensa_1",
+      "Seguro_prensa_2",
+      "Seguro_prensa_3",
+      "Pasador_prensa",
+      "Seguro_prensa_4",
+      "Seguro_prensa_5",
+      "Pasador_prensa_3",
+      "Seguro_prensa_6",
+      "Seguro_prensa_7",
+      "Pasador_prensa_2",
+      "Seguro_prensa_8",
+      "Seguro_prensa_9",
+      "Pasador_prensa_5",
+      "Seguro_prensa_10",
+      "Seguro_prensa_11",
+      "Pasador_prensa_4",
+      "Seguro_prensa_12",
+      "Seguro_prensa_13",
+      "Pasador_prensa_7",
+      "Seguro_prensa_14",
+      "Seguro_prensa_15",
+      "Pasador_prensa_6",
+      "Seguro_prensa_16",
+      "Seguro_prensa_17",
+      "Pasador_prensa_9",
+      "Seguro_prensa_18",
+      "Seguro_prensa_19",
+      "Pasador_prensa_8"
+    ],
+    "subtipos": [
+      {
+        "titulo": "Prensa vulcanizadora seccional",
+        "descripcion": "Equipo modular y robusto para empalmes de correas transportadoras, con control preciso de temperatura y presión. Es de fácil transporte y montaje en terreno, como se observa con el botón 🔩 Detalle prensado",
+        "imagen": "",
+        "titulo_en": "Sectional vulcanizing press",
+        "descripcion_en": "Modular and robust equipment for splicing conveyor belts, with precise temperature and pressure control. It is easy to transport and set up on site, as shown with the 🔩 Pressing detail button"
+      },
+      {
+        "titulo": "Cord stripper",
+        "descripcion": "Equipo indispensable para desenrollar y separar los cables de acero de las correas transportadoras",
+        "imagen": "",
+        "titulo_en": "Cord stripper",
+        "descripcion_en": "Essential equipment for unwinding and separating the steel cords from conveyor belts"
+      },
+      {
+        "titulo": "Prensa para reparaciones puntuales",
+        "descripcion": "",
+        "imagen": "",
+        "titulo_en": "Spot-repair press"
+      },
+      {
+        "titulo": "Prensas vulcanizadoras livianas",
+        "descripcion": "",
+        "imagen": "",
+        "titulo_en": "Lightweight vulcanizing presses"
+      }
+    ],
+    "nombre_en": "Vulcanizing presses",
+    "categoria_en": "Machinery",
+    "descripcion_corta_en": "Hot-vulcanizing splicing services with sectional solutions. That is, depending on the belt width and the splice length, the vulcanizing press that best fits each customer’s needs is selected"
+  },
+  {
+    "id": 8,
+    "nombre_cuerpo": "Pintura_tapa",
+    "nombre": "Soluciones adhesivas",
+    "categoria": "MISCELÁNEOS",
+    "descripcion_corta": "Soluciones adhesivas según la aplicación requerida.",
+    "posicion_3d": {
+      "x": 0.135,
+      "y": -0.414,
+      "z": -2.024
+    },
+    "subtipos": [
+      {
+        "titulo": "Adhesivo para vulcanizado en caliente",
+        "descripcion": "Solución adhesiva para vulcanizado en caliente, indicada para la reparación y el empalme en caliente de correas de tela y de cables de acero",
+        "titulo_en": "Hot-vulcanizing adhesive",
+        "descripcion_en": "Adhesive solution for hot vulcanizing, suitable for hot repair and splicing of fabric and steel cord belts"
+      },
+      {
+        "titulo": "Adhesivo para vulcanizado en frío",
+        "descripcion": "Solución adhesiva para vulcanizado en frío, indicada para la reparación de correas de tela y de cables de acero, y el empalme de correas de tela. Requiere endurecedor universal",
+        "titulo_en": "Cold-vulcanizing adhesive",
+        "descripcion_en": "Adhesive solution for cold vulcanizing, suitable for repairing fabric and steel cord belts and splicing fabric belts. Requires universal hardener"
+      }
+    ],
+    "cuerpos_extra": [
+      "Pintura_cuerpo_1",
+      "Pintura_cuerpo_2",
+      "Pintura_cuerpo_3"
+    ],
+    "imagen_panel": "",
+    "nombre_en": "Adhesive solutions",
+    "categoria_en": "MISCELLANEOUS",
+    "descripcion_corta_en": "Adhesive solutions depending on the required application."
+  },
+  {
+    "id": 9,
+    "nombre_cuerpo": "REEMPLAZAR_CON_NOMBRE_REAL",
+    "nombre": "Set de polines",
+    "categoria": "Correa transportadora",
+    "descripcion_corta": "Polines para los distintos requisitos de cada tramo de la correa.",
+    "items": [
+      {
+        "texto": "De carga",
+        "texto_en": "Carry"
+      },
+      {
+        "texto": "De retorno",
+        "texto_en": "Return"
+      },
+      {
+        "texto": "De impacto",
+        "texto_en": "Impact"
+      },
+      {
+        "texto": "Autocentrante",
+        "texto_en": "Self-aligning"
+      }
+    ],
+    "posicion_3d": {
+      "x": -0.308,
+      "y": -0.334,
+      "z": 1.938
+    },
+    "titulo_items": "Tipos de polines",
+    "imagen_panel": "",
+    "nombre_en": "Idler set",
+    "categoria_en": "Conveyor belt",
+    "descripcion_corta_en": "Idlers for the specific requirements of each section of the belt.",
+    "titulo_items_en": "Types of idlers"
+  },
+  {
+    "id": 10,
+    "nombre_cuerpo": "Estructura_01",
+    "nombre": "Cama de impacto",
+    "categoria": "BUZÓN O CHUTE DE TRASPASO",
+    "descripcion_corta": "Soluciones de camas de impacto según las necesidades de cada cliente. Este componente es clave para evitar que las rocas perforen, corten o desgarren la cinta transportadora en la zona de carga, además, de mejorar el cierre hermético que se logra con las guarderas",
+    "posicion_3d": {
+      "x": -0.302,
+      "y": -0.3,
+      "z": -1.298
+    },
+    "cuerpos_extra": [
+      "Estructura_nervio",
+      "Estructura_nervio_1",
+      "Barra_01_11",
+      "Barra_01_12",
+      "Barra_02",
+      "Barra_02_1",
+      "Barra_02_2",
+      "Barra_02_3",
+      "Barra_02_4",
+      "Barra_02_5",
+      "Barra_02_6",
+      "Barra_02_7",
+      "Barra_02_8",
+      "Barra_02_9",
+      "Barra_02_10"
+    ],
+    "nombre_en": "Impact bed",
+    "categoria_en": "TRANSFER CHUTE",
+    "descripcion_corta_en": "Impact beds according to the needs of each operation. This component is key to preventing rocks from puncturing, cutting or tearing the conveyor belt in the loading zone, while also improving the seal achieved with the skirt clamps"
+  },
+  {
+    "id": 11,
+    "nombre_cuerpo": "M_03",
+    "nombre": "Maletín de herramientas",
+    "categoria": "Herramientas manuales",
+    "descripcion_corta": "Maletín para maestro vulcanizador que contiene variedad de herramientas útiles para toda clase de faenas",
+    "posicion_3d": {
+      "x": 0.146,
+      "y": -0.41,
+      "z": -2.549
+    },
+    "cuerpos_extra": [
+      "M_04",
+      "M_05",
+      "M_06",
+      "M_10",
+      "M_11",
+      "M_01",
+      "M_02_1",
+      "M_02_2",
+      "M_07_1",
+      "M_07_2",
+      "M_08",
+      "M_09"
+    ],
+    "imagen_panel": "",
+    "nombre_en": "Tool case",
+    "categoria_en": "Hand tools",
+    "descripcion_corta_en": "Case for the master vulcanizer containing a variety of tools useful for all kinds of jobs"
+  }
+]
